@@ -305,19 +305,76 @@ function qTile(q,reason=''){
     ${S.role==='parent'?'':`<div class="absolute top-4 right-4">${heart('q:'+q.id)}</div>`}</div>`;
 }
 
+
+/* ===== ぐうぜんの1本：理由の文を具体的にするためのデータ ===== */
+const TAGL={idea:'アイデアを出す',data:'数字やデータを調べる',feel:'人の気持ちを考える',team:'仲間と進める'};
+const WHYTAG={[WHY[3]]:'data',[WHY[4]]:'idea',[WHY[5]]:'feel',[WHY[6]]:'team'};
+const AXTAG={analysis:'data',creative:'idea',empathy:'feel',team:'team'};
+/* 各仕事に実際にある「場面」（一例）。ふりかえりで選んだ内容と結びつける */
+const JBR={
+ j01:{idea:'新しい遊びのアイデアを出し、仕様にまとめる',team:'開発チームと相談しながら形にする'},
+ j02:{data:'プレイデータから、遊ぶ人が減った理由を探す',feel:'データの向こうにいる、遊ぶ人の気持ちを想像する'},
+ j03:{data:'不具合が起きる条件を、記録を見ながら絞り込む',team:'見つけた不具合を、開発チームに分かりやすく伝える'},
+ j04:{idea:'場面に合う音のアイデアを出し、試し聴きして選ぶ',feel:'音で、遊ぶ人の気持ちを盛り上げる'},
+ j05:{feel:'ユーザーの声から、不満や期待を読み取る',data:'集めた声を整理して、多い意見を見つける'},
+ j06:{idea:'新しいゲームやサービスの種を考える',data:'市場や流行を調べて、試す価値があるか判断する'},
+ j07:{team:'立場の違う人の間に入って、調整する',data:'予算やスケジュールの数字を見て、判断する'},
+ j08:{team:'スタッフや出場者と、段取りを合わせる',idea:'会場を盛り上げる企画を考える'},
+ j09:{idea:'見る人が楽しめる構成を考える',feel:'見る人の反応を想像して、編集を直す'},
+ j10:{feel:'使う人がどこで迷うかを、相手の立場で考える',idea:'使いやすい画面のアイデアを出して試す'},
+ j11:{data:'投稿の反応を数字で比べて、理由を考える',idea:'数字をヒントに、次に試す投稿のアイデアを出す'},
+ j12:{feel:'お客さまの困りごとを、聞いて整理する',team:'社内のチームと一緒に、解決策を探す'},
+ j13:{idea:'伝え方のアイデアを出して、企画にする',feel:'受け取る人の気持ちを考えて、言葉を選ぶ'},
+ j14:{data:'国ごとの数字や傾向を比べる',feel:'文化の違う人の気持ちを想像して、伝え方を変える'},
+ j15:{idea:'困りごとから、新しいサービスのアイデアを出す',team:'仲間を集めて、小さく試しながら進める'},
+ j16:{team:'メンバーの状況を聞いて、進め方を調整する',data:'進み具合を数字で見て、遅れを早めに見つける'},
+ j17:{idea:'新しい味の組み合わせを考えて、試作する',feel:'食べる人の「おいしい」を想像して、改良する'},
+ j18:{data:'アンケートや売上を調べて、傾向を見つける',feel:'買う人が何を考えているかを想像する'},
+ j19:{feel:'困っている人の話を聞いて、気持ちを受けとめる',data:'多い質問を整理して、改善点を見つける'},
+ j20:{data:'栄養の数値を見ながら、商品を調整する',feel:'食べる人の体や生活を考えて、提案する'},
+ j21:{data:'売れ行きの数字を見て、仕入れを決める',idea:'新しい商品を見つけて、売り方を考える'},
+ j22:{data:'在庫や配送の数字から、ムダや遅れを見つける',team:'工場や配送の人と、予定を合わせる'},
+ j23:{idea:'商品の並べ方や見せ方を工夫する',data:'売れ行きを見て、次に作る商品を決める'},
+ j24:{data:'検査の数字から、いつもと違う点を見つける',team:'現場の人と、原因を一緒に確かめる'},
+ j25:{data:'作る量と納期を、数字で計画する',team:'現場と調整して、予定どおりに進める'},
+ j26:{idea:'使いやすい形のアイデアを出して、試作する',feel:'使う人の手や気持ちを考えて、形を決める'},
+ j27:{feel:'お客さまの困りごとを聞いて、解決策を考える',team:'社内の技術者と一緒に、提案をつくる'},
+ j28:{data:'実験の結果を見て、次の一手を考える',idea:'新しい材料や方法のアイデアを試す'},
+ j29:{data:'設備のデータから、止まる原因を探す',idea:'ムダな作業をなくす仕組みを考える'},
+ j30:{team:'ラインのメンバーの様子を見て、声をかける',feel:'働く人の気持ちを考えて、段取りを決める'}
+};
+/* いまの選び方から、結びつけられる「根拠」を集める */
+function evidence(){
+  const byWhy={};Object.values(S.reflect).forEach(r=>(r.why||[]).forEach(w=>{const t=WHYTAG[w];if(t&&!byWhy[t])byWhy[t]=w}));
+  const bySaved={};S.saved.filter(k=>k.startsWith('j:')).forEach(k=>{const sj=J(k.slice(2));Object.keys(JBR[sj.id]||{}).forEach(t=>{if(!bySaved[t])bySaved[t]=sj})});
+  const byAxis={};top2(S.scores).forEach(a=>{const t=AXTAG[a];if(t&&!byAxis[t])byAxis[t]=a});
+  return {byWhy,bySaved,byAxis};
+}
+/* 優先：ふりかえりで選んだ感想 ＞ 気になるに入れた仕事 ＞ 傾向 */
+function bridgeFor(j,ev){
+  const tags=Object.keys(JBR[j.id]||{});
+  for(const t of tags) if(ev.byWhy[t]) return {t,src:'why',rank:0,v:ev.byWhy[t]};
+  for(const t of tags) if(ev.bySaved[t]) return {t,src:'saved',rank:1,v:ev.bySaved[t]};
+  for(const t of tags) if(ev.byAxis[t]) return {t,src:'axis',rank:2,v:ev.byAxis[t]};
+  return null;
+}
+
 /* ===== ぐうぜんの1本：ふだんの選び方から「遠い」仕事に、計画的に出会う ===== */
 function farJobs(){
-  const t=top2(S.scores);
+  const t=top2(S.scores), ev=evidence();
   const touched=new Set([...S.done.map(id=>QUESTS.find(q=>q.id===id).cat),...S.saved.filter(k=>k.startsWith('j:')).map(k=>J(k.slice(2)).cat)]);
   return JOBLIST.filter(j=>!t.includes(j.ax)&&!S.saved.includes('j:'+j.id))
-    .map(j=>[j,S.scores[j.ax]+(touched.has(j.cat)?15:0)])
-    .sort((a,b)=>a[1]-b[1]||a[0].id.localeCompare(b[0].id)).map(x=>x[0]);
+    .map(j=>{const b=bridgeFor(j,ev);return [j,(b?b.rank:3),S.scores[j.ax]+(touched.has(j.cat)?15:0)]})
+    .sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[0].id.localeCompare(b[0].id)).map(x=>x[0]);
 }
 function guCard(){
   const f=farJobs(); if(!f.length) return '';
   const j=f[(S.gu||0)%f.length], t=top2(S.scores)[0];
   const fresh=!S.done.some(id=>QUESTS.find(q=>q.id===id).cat===j.cat)&&!S.saved.some(k=>k.startsWith('j:')&&J(k.slice(2)).cat===j.cat);
-  const why=`いまは「${L(t)}」を活かす選択が多め。この仕事は「${L(j.ax)}」が活きる、少し遠い仕事です。${fresh?`まだ見ていない「${j.cat}」の分野です。`:''}`;
+  const b=bridgeFor(j,evidence());
+  const lead=!b?`いまは「${L(t)}」を活かす選択が多め。`:b.src==='why'?`ふりかえりで「${b.v}」と選んでいました。`:b.src==='saved'?`気になるに入れた「${b.v.job}」と同じく、「${TAGL[b.t]}」ところがあります。`:`いまは「${L(b.v)}」を活かす選択が多め。`;
+  const mid=b?`${j.job}にも、${JBR[j.id][b.t]}場面があります。`:'';
+  const why=`${lead}${mid}ふだんとは別の「${L(j.ax)}」が活きる仕事です。${fresh?`まだ見ていない「${j.cat}」の分野です。`:''}`;
   return `<section class="rounded-2xl bg-white border border-slate-200 border-l-4 !border-l-spark-500 shadow-sm p-4">
     <div class="flex items-center gap-2"><span class="rounded-full bg-spark-500 text-white text-xs font-bold px-2.5 py-0.5">ぐうぜんの1本</span><span class="text-xs text-slate-400">ふだんと違う仕事に出会う</span></div>
     <div class="mt-3 flex items-center gap-3"><span class="shrink-0 grid place-items-center w-12 h-12 rounded-xl bg-spark-400/20 text-spark-500 text-2xl">${j.icon}</span><div class="min-w-0"><p class="font-bold">${j.job}</p><p class="text-xs text-slate-500">${j.cat}・${L(j.ax)}が活きる</p></div><div class="ml-auto shrink-0">${heart('j:'+j.id)}</div></div>
