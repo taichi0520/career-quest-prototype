@@ -239,7 +239,7 @@ function guideView(){
     gStep(2,'同じクエストを、やってみる','ホームの「保護者もやってみよう」から、お子さまと同じ3つの場面を体験できます。',['どちらかが終えると、相手に「一緒にやってみない？」と届きます','正解はありません。感じたままで選びます'],gGo('ホームへ','data-act="tab" data-v="home"')),
     gStep(3,'「対話」で、話してみる','お子さまと保護者の両方が同じクエストを終えると、「会話カード」が開きます。',['きっかけの質問（お子さまの感想から）','聞き方のコツと、声かけの言いかえ'],gGo('対話をひらく','data-act="tab" data-v="talk"'))
   ]:[
-    gStep(1,'クエストで、仕事を体験する','ホームのクエストを選びます。3つの場面で「どうする？」を選ぶだけで、約3分です。',['正解や点数はありません','ゲーム・SNS・食品・ものづくりの4分野'],gGo('クエストを始める','data-act="start" data-id="q1"')),
+    gStep(1,'クエストで、仕事を体験する','ホームのクエストを選びます。3つの場面で「どうする？」を選ぶだけで、約3分です。',['正解や点数はありません','ゲーム・SNS・食品・ものづくりの4分野','最初に「好き」を答えると、マップで変化が見られます'],gGo('クエストを始める','data-act="start" data-id="q1"')),
     gStep(2,'出会った仕事を知り、ふりかえる','結果には、そのクエストで出会った仕事が出ます。面白かったことを選んでふりかえります。',['気になる仕事は ♡ で保存','「発見」では、仕事30種をさがせます','ホームの「ぐうぜんの1本」で、ふだんと違う仕事にも出会えます'],gGo('発見をひらく','data-act="tab" data-v="discover"')),
     gStep(3,'親と話すきっかけにする','「親に聞いてほしいこと」を選ぶと、共有オンのときだけ保護者に届きます。',['親子の両方が同じクエストを終えると、「会話カード」が開きます','共有はいつでもオン・オフできます'],gGo('マイページで共有設定','data-act="tab" data-v="me"'))
   ];
@@ -273,7 +273,7 @@ const S = {
   xp:120, scores:{analysis:35,creative:40,empathy:30,challenge:25,team:30},
   done:[], history:[], share:true, bannerOff:false, bellRead:false,
   filter:'全て', q:'', saved:[], talked:{}, memo:'',
-  route:'まだ決めていない', values:[], pvalues:[], reflect:{}, lastQ:null, pdone:[], preflect:{}
+  route:'まだ決めていない', likes:null, likesSkip:false, lkDraft:[], values:[], pvalues:[], reflect:{}, lastQ:null, pdone:[], preflect:{}
 };
 let P = null; // quest player
 
@@ -322,6 +322,54 @@ function qTile(q,reason=''){
     ${S.role==='parent'?'':`<div class="absolute top-4 right-4">${heart('q:'+q.id)}</div>`}</div>`;
 }
 
+
+
+/* ===== A案：最初の「好き」と、いまの選び方をくらべる（本人だけに表示） ===== */
+const LIKES=[
+ {id:'l1',t:'なにかをつくる・思いつく',tag:'idea'},{id:'l2',t:'見せ方や言葉をくふうする',tag:'idea'},
+ {id:'l3',t:'調べて、くらべる',tag:'data'},{id:'l4',t:'しくみやルールを見つける',tag:'data'},
+ {id:'l5',t:'友だちの話を聞く',tag:'feel'},{id:'l6',t:'だれかが喜ぶ顔を見る',tag:'feel'},
+ {id:'l7',t:'みんなで何かをやる',tag:'team'},{id:'l8',t:'まとめ役・サポート役',tag:'team'}];
+function likeLabel(tag){const l=S.likes.map(id=>LIKES.find(x=>x.id===id)).find(x=>x&&x.tag===tag);return l?l.t:''}
+function trace(){
+  const cnt={idea:0,data:0,feel:0,team:0}, ex={};
+  S.history.forEach(h=>(h.ax||[]).forEach(a=>{const t=AXTAG[a];if(t){cnt[t]++;ex[t]=h.text}}));
+  Object.values(S.reflect).forEach(r=>(r.why||[]).forEach(w=>{const t=WHYTAG[w];if(t)cnt[t]++}));
+  S.saved.filter(k=>k.startsWith('j:')).forEach(k=>Object.keys(JBR[k.slice(2)]||{}).forEach(t=>cnt[t]++));
+  const lt=new Set((S.likes||[]).map(id=>(LIKES.find(l=>l.id===id)||{}).tag));
+  return {cnt,ex,lt,total:Object.values(cnt).reduce((a,b)=>a+b,0)};
+}
+function likesSheet(){
+  const D=S.lkDraft;
+  openSheet(`<div class="shrink-0 px-5 pt-5 pb-3"><div class="flex items-center justify-between"><h3 class="font-black">🧭 最初に、好きなことを教えて</h3><button data-act="closeSheet" aria-label="とじる" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500">✕</button></div>
+    <p class="mt-2 text-sm text-slate-600">ふだん、つい夢中になることを3つまで選んでください。あとで、クエストでの選び方と<b>くらべて</b>、変わったことと、ずっと選んでいることを見せます。</p></div>
+    <div class="overflow-y-auto px-5 pb-8"><div class="flex gap-2 flex-wrap">${LIKES.map(l=>`<button data-act="lk" data-v="${l.id}" aria-pressed="${D.includes(l.id)}" class="px-4 py-2 rounded-full text-sm font-bold border ${D.includes(l.id)?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-700 border-slate-300'}">${l.t}</button>`).join('')}</div>
+    <p class="mt-3 text-xs text-slate-400">正解はありません。あなただけに表示され、保護者には届きません。あとから変えられます。</p>
+    <button data-act="lkSave" ${D.length?'':'disabled'} class="mt-5 w-full rounded-full py-3 font-bold text-white ${D.length?'bg-quest-600':'bg-slate-300'}">${D.length?D.length+'つで決める':'1つ以上えらんでください'}</button>
+    <button data-act="lkSkip" class="mt-2 w-full rounded-full py-2.5 text-sm font-bold text-slate-500">あとで答える</button></div>`);
+}
+function likesInvite(){
+  if(S.likes||S.likesSkip) return '';
+  return `<button data-act="likes" class="w-full text-left rounded-2xl bg-white border border-quest-100 border-l-4 !border-l-quest-600 shadow-sm p-4"><p class="text-xs font-bold text-quest-600">はじめに・約30秒</p><p class="mt-1 font-black">🧭 好きなことを教えてください</p><p class="mt-1 text-sm text-slate-600">最初の「好き」と、クエストで選んだことをくらべて、変わったことと、ずっと選んでいることを見せます。</p></button>`;
+}
+function traceCard(){
+  const head=`<p class="text-xs font-bold text-quest-600">🔒 最初の好きと、いまの選び方（あなただけに表示）</p>`;
+  if(!S.likes) return card(head+`<p class="mt-1 font-black">まだ「最初の好き」がありません</p><p class="mt-1 text-sm text-slate-600">先に答えると、クエストを進めたあとで変化が見えてきます。</p><button data-act="likes" class="mt-3 rounded-full bg-quest-600 text-white text-sm font-bold px-5 py-2">好きなことを答える</button>`);
+  const T=trace(), row=(t,sub)=>`<div class="rounded-xl bg-slate-50 px-3 py-2.5"><p class="text-sm font-bold">${TAGL[t]}</p><p class="mt-0.5 text-xs text-slate-500">${sub}</p></div>`;
+  const edit=`<button data-act="likes" class="mt-3 text-xs font-bold text-quest-600">最初の「好き」を選びなおす</button>`;
+  const chips=`<div class="mt-2 flex gap-1.5 flex-wrap">${S.likes.map(id=>`<span class="px-3 py-1 rounded-full bg-quest-50 text-quest-700 text-xs font-bold">${LIKES.find(l=>l.id===id).t}</span>`).join('')}</div>`;
+  if(T.total<3) return card(head+`<p class="mt-1 text-sm text-slate-600">最初に選んだ「好き」</p>${chips}<p class="mt-3 text-sm text-slate-600">クエストを1つ進めると、ここに「ずっと選んでいること」と「変わったこと」が出てきます。</p>`+edit);
+  const tags=['idea','data','feel','team'];
+  const keep=tags.filter(t=>T.lt.has(t)&&T.cnt[t]>=2), grew=tags.filter(t=>!T.lt.has(t)&&T.cnt[t]>=2), quiet=tags.filter(t=>T.lt.has(t)&&T.cnt[t]===0), none=tags.filter(t=>!T.lt.has(t)&&T.cnt[t]===0);
+  const touched=new Set([...S.done.map(id=>QUESTS.find(q=>q.id===id).cat),...S.saved.filter(k=>k.startsWith('j:')).map(k=>J(k.slice(2)).cat)]);
+  const unseen=CATS.filter(c=>!c.soon&&!touched.has(c.k)).map(c=>c.k);
+  const sec=(ic,t,body,empty)=>`<div class="mt-4"><p class="text-sm font-black">${ic} ${t}</p><div class="mt-2 space-y-2">${body||`<p class="text-xs text-slate-400">${empty}</p>`}</div></div>`;
+  return card(head+`<p class="mt-1 text-sm text-slate-600">最初に選んだ「好き」</p>${chips}`
+    +sec('✨','ずっと選んでいること',keep.map(t=>row(t,`最初に「${likeLabel(t)}」を選び、クエストの選択でも${T.cnt[t]}回あらわれました。${T.ex[t]?`<span class="block mt-0.5">例：「${esc(T.ex[t])}」</span>`:''}`)).join(''),'まだ見つかっていません。もう少し選ぶと見えてきます。')
+    +sec('🔁','変わったこと',grew.map(t=>row(t,`最初は選んでいませんでしたが、${T.cnt[t]}回あらわれました。${T.ex[t]?`<span class="block mt-0.5">例：「${esc(T.ex[t])}」</span>`:''}`)).join('')+quiet.map(t=>row(t,`最初に「${likeLabel(t)}」を選びました。まだ選択には出ていません。`)).join(''),'いまのところ、大きな変化はありません。')
+    +sec('🧭','まだ出会っていないこと',(unseen.length?row('idea','').replace(/<p class="text-sm font-bold">[^<]*<\/p>/,'<p class="text-sm font-bold">まだ見ていない分野</p>').replace(/<p class="mt-0.5 text-xs text-slate-500"><\/p>/,`<p class="mt-0.5 text-xs text-slate-500">${unseen.join('、')}</p>`):'')+(none.length?row(none[0],'まだ選んだことがありません。「ぐうぜんの1本」で出会えるかもしれません。'):''),'ひと通り出会っています。')
+    +`<p class="mt-4 text-xs text-slate-400">診断ではなく、あなたの選択から見えたことです。変わってもOK、ずっと選んでいることは大切にしたい価値観のヒントです。</p>`+edit);
+}
 
 /* ===== ぐうぜんの1本：理由の文を具体的にするためのデータ ===== */
 const TAGL={idea:'アイデアを出す',data:'数字やデータを調べる',feel:'人の気持ちを考える',team:'仲間と進める'};
@@ -460,6 +508,7 @@ function studentHome(){
   const chips=[['▶','続きから',undone[0]?`data-act="start" data-id="${undone[0].id}"`:'data-act="soon"'],['📝','きろく','data-act="tab" data-v="map"'],['👨‍👩‍👧','共有設定','data-act="tab" data-v="me"'],['🔔','お知らせ','data-act="bell"']];
   return `<div class="p-4 space-y-5">
     ${guideBanner()}
+    ${likesInvite()}
     <div>
       <div class="flex items-center justify-between"><p class="font-black text-lg">おかえりなさい</p><span class="px-3 py-1 rounded-full bg-quest-50 text-quest-700 text-xs font-bold">Lv.${lv()}・★${S.xp}ポイント</span></div>
       <div class="mt-2 h-2 rounded-full bg-quest-100 overflow-hidden"><div class="bar h-full rounded-full bg-quest-600" style="width:${pct}%"></div></div>
@@ -514,6 +563,7 @@ function studentMap(){
   const tip=S.route==='就職'?'求人票だけでは分からない「一日の流れ・職場の雰囲気・シフト」を、仕事カードや企業への質問で確かめよう。':S.route==='進学'?'学部の名前だけでなく、その先にどんな仕事があるかを仕事カードで見てみよう。':'まだ決まっていなくてOK。まずは気になる仕事カードを2〜3個、♡で集めてみよう。';
   return `<div class="p-4 space-y-4">
     ${card(`<p class="text-xs font-bold text-quest-600">🔒 いまのあなた（あなただけに表示）</p><p class="text-xl font-black">${typeName(S.scores)}</p><p class="mt-0.5 text-xs text-slate-500">診断ではなく、選択から見えた「傾向」です</p>`)}
+    ${traceCard()}
     ${card(h2('🗺️ 適性マップ')+radar(S.scores)+`<div class="mt-4 space-y-3">${bars(S.scores)}</div>`)}
     ${card(h2('🧭 進路のイメージ')+`<div class="flex gap-2 flex-wrap">${ROUTES.map(r=>`<button data-act="route" data-v="${r}" class="px-4 py-1.5 rounded-full text-sm font-bold border ${S.route===r?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">${r}</button>`).join('')}</div><p class="mt-3 text-xs text-slate-600 leading-relaxed">💡 ${tip}</p>`)}
     ${card(h2('💎 大切にしたい条件')+`<p class="text-xs text-slate-500 -mt-1 mb-2">3つまで選べます（共有オンなら保護者にも届きます）</p><div class="flex gap-2 flex-wrap">${VALUES.map(v=>`<button data-act="val" data-v="${v}" class="px-3 py-1.5 rounded-full text-sm font-bold border ${S.values.includes(v)?'bg-pink-400 text-white border-pink-400':'bg-white text-slate-600 border-slate-200'}">${v}</button>`).join('')}</div>`)}
@@ -668,6 +718,10 @@ document.addEventListener('click',e=>{
   else if(a==='share'){const st=$('#main').scrollTop;S.share=!S.share;render();$('#main').scrollTop=st;toast(S.share?'保護者との共有をオンにしました':'共有をオフにしました');}
   else if(a==='dismiss'){S.bannerOff=true;render();}
   else if(a==='gdis'){S.gOff=true;render();}
+  else if(a==='likes'){S.lkDraft=(S.likes||[]).slice();likesSheet();}
+  else if(a==='lk'){const D=S.lkDraft;if(D.includes(d.v))S.lkDraft=D.filter(x=>x!==d.v);else if(D.length<3)S.lkDraft=[...D,d.v];else toast('えらべるのは3つまでです');likesSheet();}
+  else if(a==='lkSave'){if(!S.lkDraft.length)return;S.likes=S.lkDraft.slice();closeSheet();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;toast('保存しました。マップで変化が見られます');}
+  else if(a==='lkSkip'){S.likesSkip=true;closeSheet();render();}
   else if(a==='gu'){const st=$('#main').scrollTop;S.gu=(S.gu||0)+1;render();$('#main').scrollTop=st;}
   else if(a==='filter'){S.filter=d.v;render();}
   else if(a==='goSearch'){S.tab.student='discover';render();const i=$('#q');if(i)i.focus();}
@@ -684,7 +738,7 @@ document.addEventListener('click',e=>{
   else if(a==='choose'){
     const c=P.q.steps[P.step].c[+d.i];
     if(P.role!=='parent'){Object.entries(c.s).forEach(([k,v])=>S.scores[k]=Math.min(100,S.scores[k]+v));
-    S.xp+=40; S.history.push({quest:P.q.title,text:c.t});}
+    S.xp+=40; S.history.push({quest:P.q.title,text:c.t,ax:Object.keys(c.s).filter(k=>c.s[k]>0)});}
     P.pick=+d.i; P.phase='fb'; renderPlayer();
   }
   else if(a==='next'){
