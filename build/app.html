@@ -39,6 +39,23 @@ tailwind.config = { theme: { extend: {
   .shadow-sm{box-shadow:0 1px 2px rgba(15,35,66,.06)}.shadow-lg{box-shadow:0 2px 8px rgba(15,35,66,.14)}
   .bg-white.rounded-2xl,.bg-white.rounded-xl{border:1px solid #dfe5ee}
   input,textarea,select{font-size:16px}
+  /* ===== スマホの基本品質 ===== */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{overscroll-behavior:none}
+  #app{height:100vh;height:100dvh}
+  #hdr{padding-top:max(env(safe-area-inset-top),10px)}
+  #sheetBody{padding-bottom:env(safe-area-inset-bottom)}
+  #main{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+  button,nav,header,summary,[data-act]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* タップ領域：見た目は変えずに、当たり判定を最低44pxに広げる */
+  [data-act]:not(.absolute):not(.fixed):not(.sticky){position:relative}
+  button[data-act]::after,summary::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:44px;min-height:44px;transform:translate(-50%,-50%)}
+  :focus-visible{outline:2px solid #3a6bb5;outline-offset:2px;border-radius:6px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  /* 横スクロール行は、はみ出した当たり判定が切れないよう上下に余白を持たせる */
+  .noscroll.overflow-x-auto{padding-top:6px;padding-bottom:6px;margin-top:-6px;margin-bottom:-6px}
+  /* チップ類は実寸も40px以上に */
+  [data-act=rtag],[data-act=val],[data-act=route],[data-act=filter],[data-act=soon]{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
   .wm .ico{stroke-width:.9}
   summary{list-style:none}summary::-webkit-details-marker{display:none}
   .job-row[open] .chev{transform:rotate(180deg)}.chev{transition:transform .2s;width:1.1em;height:1.1em}
@@ -58,7 +75,7 @@ tailwind.config = { theme: { extend: {
         </span>
         <div class="leading-tight">
           <p class="font-bold text-sm tracking-wide">Career Quest</p>
-          <p id="roleName" class="text-[11px] text-white/80"></p>
+          <p id="roleName" class="text-xs text-white/80"></p>
         </div>
       </div>
       <button data-act="bell" class="relative w-9 h-9 grid place-items-center rounded-full bg-white/15 hover:bg-white/25 transition" aria-label="お知らせ">
@@ -66,7 +83,7 @@ tailwind.config = { theme: { extend: {
       </button>
     </div>
     <div class="mt-2 flex items-center gap-2">
-      <span class="text-[10px] text-white/70 shrink-0">表示切替(デモ)</span>
+      <span class="text-[11px] text-white/70 shrink-0">表示切替(デモ)</span>
       <div id="roleSw" class="flex-1 grid grid-cols-2 rounded-full bg-black/20 p-0.5 text-xs font-bold"></div>
     </div>
   </header>
@@ -236,15 +253,15 @@ function qTile(q,reason=''){
   return `<div class="relative shrink-0 w-[150px]"><button data-act="start" data-id="${q.id}" class="w-full h-full text-left rounded-2xl bg-white border border-slate-200 shadow-sm p-3 active:scale-[.98] transition">
     <span class="grid place-items-center h-20 rounded-xl bg-quest-50 text-4xl">${q.emoji}</span>
     <span class="block mt-2 font-bold text-sm leading-snug">${q.title}</span>
-    <span class="block text-[11px] text-slate-500 mt-0.5">${q.cat}・約${q.min}分${d?'・✔クリア':''}</span>
-    ${reason?`<span class="block mt-1 text-[11px] font-bold text-quest-600">${reason}</span>`:''}</button>
+    <span class="block text-xs text-slate-500 mt-0.5">${q.cat}・約${q.min}分${d?'・✔クリア':''}</span>
+    ${reason?`<span class="block mt-1 text-xs font-bold text-quest-600">${reason}</span>`:''}</button>
     ${S.role==='parent'?'':`<div class="absolute top-4 right-4">${heart('q:'+q.id)}</div>`}</div>`;
 }
 function jTile(j){
   return `<div class="relative shrink-0 w-[170px] rounded-2xl bg-white border border-slate-200 shadow-sm p-3 cursor-pointer" data-act="job" data-k="${j.id}">
     <span class="grid place-items-center h-16 rounded-xl bg-spark-400/20 text-3xl">${j.icon}</span>
     <p class="mt-2 font-bold text-sm leading-snug">${j.job}</p>
-    <p class="mt-1 text-[11px] text-slate-500">${L(j.ax)}が活きる仕事の一例</p>
+    <p class="mt-1 text-xs text-slate-500">${L(j.ax)}が活きる仕事の一例</p>
     <div class="absolute top-4 right-4">${heart('j:'+j.id)}</div></div>`;
 }
 function qRow(q){
@@ -273,13 +290,13 @@ function nudgeP(){
 }
 function talkCards(){
   const ids=S.done.filter(id=>S.pdone.includes(id));
-  if(!ids.length) return card(h2('💬 親子の会話カード')+`<p class="text-sm text-slate-600">高校生と保護者が、同じクエストを終えると開きます。</p><div class="mt-3 grid grid-cols-2 gap-2 text-center text-xs"><div class="rounded-xl bg-slate-50 py-3">高校生<br><b class="text-base">${S.done.length}本</b></div><div class="rounded-xl bg-slate-50 py-3">保護者<br><b class="text-base">${S.pdone.length}本</b></div></div><p class="mt-2 text-[11px] text-slate-400">どちらかが終えると、相手に「一緒にやってみない？」と届きます。</p>`);
+  if(!ids.length) return card(h2('💬 親子の会話カード')+`<p class="text-sm text-slate-600">高校生と保護者が、同じクエストを終えると開きます。</p><div class="mt-3 grid grid-cols-2 gap-2 text-center text-xs"><div class="rounded-xl bg-slate-50 py-3">高校生<br><b class="text-base">${S.done.length}本</b></div><div class="rounded-xl bg-slate-50 py-3">保護者<br><b class="text-base">${S.pdone.length}本</b></div></div><p class="mt-2 text-xs text-slate-400">どちらかが終えると、相手に「一緒にやってみない？」と届きます。</p>`);
   const showKid=S.role==='student'||S.share;
   return ids.map(id=>{
     const q=QUESTS.find(x=>x.id===id), c=S.reflect[id]||{why:[],next:[]}, p=S.preflect[id]||{why:[],ask:[]};
-    const col=(t,lines)=>`<div class="rounded-xl bg-slate-50 p-3"><p class="text-[11px] font-bold text-slate-500">${t}</p>${lines.length?lines.map(l=>`<p class="mt-1 text-xs leading-relaxed">・${l}</p>`).join(''):'<p class="mt-1 text-xs text-slate-400">（まだありません）</p>'}</div>`;
+    const col=(t,lines)=>`<div class="rounded-xl bg-slate-50 p-3"><p class="text-xs font-bold text-slate-500">${t}</p>${lines.length?lines.map(l=>`<p class="mt-1 text-xs leading-relaxed">・${l}</p>`).join(''):'<p class="mt-1 text-xs text-slate-400">（まだありません）</p>'}</div>`;
     const kid=showKid?[...(c.tell||[]).map(t=>'親に：'+t),...c.why,...(c.next||[]).map(n=>'確かめたい：'+NEXTL('next',n))]:[];
-    return card(h2('💬 会話カード')+`<p class="text-sm font-bold">${q.emoji} ${q.title}</p><p class="text-[11px] text-emerald-600 font-bold mt-0.5">親子で同じクエストを終えました</p><div class="mt-3 grid grid-cols-2 gap-2">${col('高校生',kid)}${col('保護者',[...p.why,...(p.ask||[]).map(a=>'聞いてみたい：'+a)])}</div>${showKid?'':'<p class="mt-2 text-[11px] text-slate-400">高校生が共有をオフにしているため、高校生の感想は表示されません。</p>'}<p class="mt-3 text-sm rounded-xl bg-quest-50 px-3 py-2"><b>話してみよう：</b>「このクエスト、どこがおもしろかった？」から。答えは評価せず、まず聞くだけでOK。</p>`);
+    return card(h2('💬 会話カード')+`<p class="text-sm font-bold">${q.emoji} ${q.title}</p><p class="text-xs text-emerald-600 font-bold mt-0.5">親子で同じクエストを終えました</p><div class="mt-3 grid grid-cols-2 gap-2">${col('高校生',kid)}${col('保護者',[...p.why,...(p.ask||[]).map(a=>'聞いてみたい：'+a)])}</div>${showKid?'':'<p class="mt-2 text-xs text-slate-400">高校生が共有をオフにしているため、高校生の感想は表示されません。</p>'}<p class="mt-3 text-sm rounded-xl bg-quest-50 px-3 py-2"><b>話してみよう：</b>「このクエスト、どこがおもしろかった？」から。答えは評価せず、まず聞くだけでOK。</p>`);
   }).join('');
 }
 function studentHome(){
@@ -293,7 +310,7 @@ function studentHome(){
       <p class="relative mt-1 text-sm text-white/90">${q.cat}の裏側を、${q.id==='q4'?'現場の一員':'運営メンバー'}として体験しよう。</p>
       <span class="relative mt-4 inline-flex items-center gap-1 rounded-full bg-white text-quest-700 text-sm font-bold px-5 py-2">はじめる →</span></button>`).join('')
     +`<button data-act="tab" data-v="me" class="snap-center shrink-0 w-[86%] text-left rounded-2xl p-5 bg-white border border-spark-400/60 shadow-sm">
-      <p class="text-[11px] font-bold text-pink-400">NEW・${NEWS[0].d}</p>
+      <p class="text-xs font-bold text-pink-400">NEW・${NEWS[0].d}</p>
       <p class="mt-1 text-lg font-black">👨‍👩‍👧 親子で同じクエスト</p>
       <p class="mt-1 text-sm text-slate-600">保護者も挑戦できます。お互い終えると「会話カード」が開きます。</p>
       <span class="mt-4 inline-flex rounded-full bg-quest-50 text-quest-700 text-sm font-bold px-5 py-2">設定を見る</span></button>`;
@@ -304,14 +321,14 @@ function studentHome(){
       <div class="mt-2 h-2 rounded-full bg-quest-100 overflow-hidden"><div class="bar h-full rounded-full bg-quest-600" style="width:${pct}%"></div></div>
     </div>
     <button data-act="goSearch" class="w-full flex items-center gap-2 rounded-full bg-white border border-slate-200 px-4 py-3 text-sm text-slate-400 text-left shadow-sm"><span>🔎</span>気になる仕事・好きなことを検索</button>
-    <div class="flex gap-3 overflow-x-auto noscroll -mx-4 px-4">${CATS.map(c=>`<button data-act="${c.soon?'soon':'cat'}" data-k="${c.k}" class="shrink-0 w-16 flex flex-col items-center gap-1.5 ${c.soon?'opacity-50':''}"><span class="grid place-items-center w-14 h-14 rounded-full bg-white border border-slate-200 shadow-sm text-2xl">${c.e}</span><span class="text-[11px] font-medium leading-tight text-center">${c.k}</span></button>`).join('')}</div>
+    <div class="flex gap-3 overflow-x-auto noscroll -mx-4 px-4">${CATS.map(c=>`<button data-act="${c.soon?'soon':'cat'}" data-k="${c.k}" class="shrink-0 w-16 flex flex-col items-center gap-1.5 ${c.soon?'opacity-50':''}"><span class="grid place-items-center w-14 h-14 rounded-full bg-white border border-slate-200 shadow-sm text-2xl">${c.e}</span><span class="text-xs font-medium leading-tight text-center">${c.k}</span></button>`).join('')}</div>
     <div class="flex gap-3 overflow-x-auto noscroll snap-x snap-mandatory -mx-4 px-4">${hero}</div>
     <div class="flex gap-2 overflow-x-auto noscroll -mx-4 px-4">${chips.map(([i,l,a])=>`<button ${a} class="shrink-0 flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 shadow-sm"><span>${i}</span>${l}</button>`).join('')}</div>
     ${nudgeS()}${S.done.some(id=>S.pdone.includes(id))?`<button data-act="tab" data-v="me" class="w-full text-left rounded-2xl bg-mint-500/10 border border-mint-500/40 p-4 text-sm font-bold">💬 親子の会話カードが開きました <span class="text-quest-700">→ 見る</span></button>`:''}
     ${shelf('🎮 新着のクエスト',QUESTS.map(q=>qTile(q)).join(''),`<button data-act="tab" data-v="discover" class="text-xs font-bold text-quest-600">すべて →</button>`)}
     ${rec.length?shelf('✨ あなたの傾向におすすめ',rec.map(q=>qTile(q,L(best(q)[0])+'が活きる')).join('')):''}
     ${shelf('🧭 気になる仕事をのぞく（全'+JOBLIST.length+'種）',JOBLIST.slice().sort((a,b)=>S.scores[b.ax]-S.scores[a.ax]).slice(0,10).map(jTile).join(''),`<button data-act="cat" data-k="全て" class="text-xs font-bold text-quest-600">すべて見る →</button>`)}
-    <p class="text-center text-[11px] text-slate-400">新しいクエストは順次追加されます</p>
+    <p class="text-center text-xs text-slate-400">新しいクエストは順次追加されます</p>
   </div>`;
 }
 function results(){
@@ -338,10 +355,10 @@ function studentMe(){
   return `<div class="p-4 space-y-4">
     ${card(`<div class="flex items-center gap-4"><span class="grid place-items-center w-16 h-16 rounded-full bg-quest-700 text-white text-3xl">🧑‍🎓</span><div class="flex-1"><p class="font-black text-lg">ゲストさん</p><p class="text-xs text-slate-500">Lv.${lv()}・★ ${S.xp}ポイント</p></div></div>
       <div class="mt-3 h-2 rounded-full bg-quest-100 overflow-hidden"><div class="bar h-full rounded-full bg-quest-600" style="width:${pct}%"></div></div>
-      <div class="mt-4 grid grid-cols-3 gap-2 text-center">${[['クリア',S.done.length+'/'+QUESTS.length],['気になる',S.saved.length],['得意の傾向',L(t2[0])]].map(([a,b])=>`<div class="rounded-xl bg-slate-50 py-3"><p class="text-[11px] text-slate-500">${a}</p><p class="font-bold ${String(b).length>4?'text-sm':''}">${b}</p></div>`).join('')}</div>`)}
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center">${[['クリア',S.done.length+'/'+QUESTS.length],['気になる',S.saved.length],['得意の傾向',L(t2[0])]].map(([a,b])=>`<div class="rounded-xl bg-slate-50 py-3"><p class="text-xs text-slate-500">${a}</p><p class="font-bold ${String(b).length>4?'text-sm':''}">${b}</p></div>`).join('')}</div>`)}
     ${card(`<div class="flex items-center justify-between gap-3"><div><p class="font-bold text-sm">👨‍👩‍👧 保護者と共有</p><p class="text-xs text-slate-500 mt-0.5">${S.share?'「ふりかえり」の感想が保護者に届きます（タイプや数値は届きません）':'いまは共有していません'}</p></div>
       <button data-act="share" role="switch" aria-checked="${S.share}" class="relative shrink-0 w-12 h-7 rounded-full transition ${S.share?'bg-mint-500':'bg-slate-300'}"><span class="absolute top-0.5 ${S.share?'left-[22px]':'left-0.5'} w-6 h-6 rounded-full bg-white shadow transition-all"></span></button></div>
-      <p class="mt-3 text-[11px] text-slate-400">共有はいつでもオン・オフできます。オフにすると、あなたの感想は保護者に表示されません。</p>`)}
+      <p class="mt-3 text-xs text-slate-400">共有はいつでもオン・オフできます。オフにすると、あなたの感想は保護者に表示されません。</p>`)}
     ${talkCards()}
     ${card(h2('🏆 クリアしたクエスト')+(S.done.length?`<ul class="space-y-2">${S.done.map(id=>{const q=QUESTS.find(x=>x.id===id);return `<li class="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2 text-sm"><span class="text-xl">${q.emoji}</span>${q.title}</li>`}).join('')}</ul>`:`<p class="text-sm text-slate-500">まだクリアしたクエストはありません。</p>`))}
     <button data-act="bell" class="w-full flex items-center justify-between rounded-2xl bg-white border border-slate-200 shadow-sm px-4 py-4 text-sm font-bold"><span>🔔 お知らせ</span><span class="text-slate-400">›</span></button>
@@ -351,14 +368,14 @@ function studentMap(){
   const t2=top2(S.scores);
   const tip=S.route==='就職'?'求人票だけでは分からない「一日の流れ・職場の雰囲気・シフト」を、仕事カードや企業への質問で確かめよう。':S.route==='進学'?'学部の名前だけでなく、その先にどんな仕事があるかを仕事カードで見てみよう。':'まだ決まっていなくてOK。まずは気になる仕事カードを2〜3個、♡で集めてみよう。';
   return `<div class="p-4 space-y-4">
-    ${card(`<p class="text-[11px] font-bold text-quest-600">🔒 いまのあなた（あなただけに表示）</p><p class="text-xl font-black">${typeName(S.scores)}</p><p class="mt-0.5 text-xs text-slate-500">診断ではなく、選択から見えた「傾向」です</p>`)}
+    ${card(`<p class="text-xs font-bold text-quest-600">🔒 いまのあなた（あなただけに表示）</p><p class="text-xl font-black">${typeName(S.scores)}</p><p class="mt-0.5 text-xs text-slate-500">診断ではなく、選択から見えた「傾向」です</p>`)}
     ${card(h2('🗺️ 適性マップ')+radar(S.scores)+`<div class="mt-4 space-y-3">${bars(S.scores)}</div>`)}
     ${card(h2('🧭 進路のイメージ')+`<div class="flex gap-2 flex-wrap">${ROUTES.map(r=>`<button data-act="route" data-v="${r}" class="px-4 py-1.5 rounded-full text-sm font-bold border ${S.route===r?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">${r}</button>`).join('')}</div><p class="mt-3 text-xs text-slate-600 leading-relaxed">💡 ${tip}</p>`)}
     ${card(h2('💎 大切にしたい条件')+`<p class="text-xs text-slate-500 -mt-1 mb-2">3つまで選べます（共有オンなら保護者にも届きます）</p><div class="flex gap-2 flex-wrap">${VALUES.map(v=>`<button data-act="val" data-v="${v}" class="px-3 py-1.5 rounded-full text-sm font-bold border ${S.values.includes(v)?'bg-pink-400 text-white border-pink-400':'bg-white text-slate-600 border-slate-200'}">${v}</button>`).join('')}</div>`)}
     ${card(h2('✨ いま見えている強み')+t2.map(k=>`<div class="flex gap-3 py-2"><span class="text-2xl">${JOBS[k].icon}</span><div><p class="font-bold text-sm">${L(k)}</p><p class="text-xs text-slate-500">${DESC[k]}</p><p class="text-xs mt-1 text-quest-700 font-medium">気になる仕事：${JOBS[k].job}</p></div></div>`).join(''))}
-    ${Object.keys(S.reflect).length?card(h2('🗒️ ふりかえりカード')+Object.entries(S.reflect).map(([id,R])=>{const q=QUESTS.find(x=>x.id===id);return `<div class="rounded-xl bg-slate-50 px-3 py-2 mb-2 text-sm"><p class="text-[11px] text-slate-400">${q.emoji} ${q.title}</p>${R.why.length?`<p class="mt-1">気になった理由：${R.why.join('／')}</p>`:''}${R.next.length?`<p class="mt-1">確かめたいこと：${R.next.map(n=>NEXTL('next',n)).join('／')}</p>`:''}${!R.why.length&&!R.next.length?'<p class="mt-1 text-slate-400">まだ記入していません</p>':''}</div>`}).join('')):''}
-    ${card(h2('📝 選択のきろく')+(S.history.length?`<ul class="space-y-2">${S.history.slice().reverse().slice(0,8).map(x=>`<li class="text-sm rounded-xl bg-slate-50 px-3 py-2"><span class="text-[11px] text-slate-400 block">${x.quest}</span>${x.text}</li>`).join('')}</ul>`:`<p class="text-sm text-slate-500">クエストに挑戦すると、選んだ行動がここに残ります。</p>`))}
-    <p class="text-[11px] text-slate-400 text-center">※ 診断ではなく、あなたの選択から見えた「いまの傾向」です。変わってもOK。</p>
+    ${Object.keys(S.reflect).length?card(h2('🗒️ ふりかえりカード')+Object.entries(S.reflect).map(([id,R])=>{const q=QUESTS.find(x=>x.id===id);return `<div class="rounded-xl bg-slate-50 px-3 py-2 mb-2 text-sm"><p class="text-xs text-slate-400">${q.emoji} ${q.title}</p>${R.why.length?`<p class="mt-1">気になった理由：${R.why.join('／')}</p>`:''}${R.next.length?`<p class="mt-1">確かめたいこと：${R.next.map(n=>NEXTL('next',n)).join('／')}</p>`:''}${!R.why.length&&!R.next.length?'<p class="mt-1 text-slate-400">まだ記入していません</p>':''}</div>`}).join('')):''}
+    ${card(h2('📝 選択のきろく')+(S.history.length?`<ul class="space-y-2">${S.history.slice().reverse().slice(0,8).map(x=>`<li class="text-sm rounded-xl bg-slate-50 px-3 py-2"><span class="text-xs text-slate-400 block">${x.quest}</span>${x.text}</li>`).join('')}</ul>`:`<p class="text-sm text-slate-500">クエストに挑戦すると、選んだ行動がここに残ります。</p>`))}
+    <p class="text-xs text-slate-400 text-center">※ 診断ではなく、あなたの選択から見えた「いまの傾向」です。変わってもOK。</p>
   </div>`;
 }
 
@@ -366,30 +383,30 @@ function studentMap(){
 function locked(){ return card(`<div class="text-center py-6"><p class="text-3xl">🔒</p><p class="mt-2 font-bold">お子さまが共有をオフにしています</p><p class="mt-1 text-sm text-slate-500">無理に聞き出さず、まずは「最近どう？」から始めてみましょう。</p></div>`); }
 function parentHome(){
   return `<div class="p-4 space-y-4">
-    ${S.bannerOff?'':`<div class="relative rounded-2xl bg-spark-400/20 border border-spark-400/50 p-4 pr-10"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-400 text-white">NEW</span><p class="mt-1.5 text-sm font-bold leading-relaxed">保護者も、同じクエストに挑戦できます。仕事のこと、いっしょに知ってみませんか？</p><button data-act="dismiss" class="absolute top-3 right-3 text-slate-400 text-lg leading-none" aria-label="閉じる">×</button></div>`}
+    ${S.bannerOff?'':`<div class="relative rounded-2xl bg-spark-400/20 border border-spark-400/50 p-4 pr-10"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-400 text-white">NEW</span><p class="mt-1.5 text-sm font-bold leading-relaxed">保護者も、同じクエストに挑戦できます。仕事のこと、いっしょに知ってみませんか？</p><button data-act="dismiss" class="absolute top-3 right-3 text-slate-400 text-lg leading-none" aria-label="閉じる">×</button></div>`}
     ${nudgeP()}
     ${S.share?reflectCard():locked()}
     ${talkCards()}
     ${shelf('🧑‍💼 保護者もやってみよう',QUESTS.map(q=>qTile(q)).join(''))}
-    <p class="text-center text-[11px] text-slate-400">お子さまと同じクエストを、保護者の視点で体験できます</p>
+    <p class="text-center text-xs text-slate-400">お子さまと同じクエストを、保護者の視点で体験できます</p>
   </div>`;
 }
 function reflectCard(){
   const all=Object.values(S.reflect), why=[...new Set(all.flatMap(r=>r.why))], nx=[...new Set(all.flatMap(r=>r.next||[]))], tl=[...new Set(all.flatMap(r=>r.tell||[]))];
   const has=why.length||nx.length||tl.length;
-  return card(h2('🗒️ お子さまのひとこと')+(has?`${tl.length?`<p class="text-xs font-bold text-pink-400">親に聞いてほしいこと・話したいこと</p><div class="mt-1 mb-3 flex flex-wrap gap-2">${tl.map(t=>`<span class="px-3 py-1.5 rounded-full bg-pink-400/15 text-slate-800 text-xs font-bold">${t}</span>`).join('')}</div>`:''}${why.length?`<p class="text-xs font-bold text-slate-500">やってみて感じたこと</p><p class="mt-1 text-sm">${why.join('／')}</p>`:''}${nx.length?`<p class="mt-3 text-xs font-bold text-slate-500">選ぶ前に確かめたいこと</p><div class="mt-1 flex flex-wrap gap-2">${nx.map(n=>`<span class="px-3 py-1 rounded-full bg-quest-50 text-quest-700 text-xs font-bold">${NEXTL('next',n)}</span>`).join('')}</div>`:''}`:`<p class="text-sm text-slate-500">お子さまがふりかえりを書くと、ここに表示されます。</p>`)+`<p class="mt-3 text-[11px] text-slate-400">本人が共有している感想だけが届きます。進み具合やタイプ・数値は表示されません。</p>`);
+  return card(h2('🗒️ お子さまのひとこと')+(has?`${tl.length?`<p class="text-xs font-bold text-pink-400">親に聞いてほしいこと・話したいこと</p><div class="mt-1 mb-3 flex flex-wrap gap-2">${tl.map(t=>`<span class="px-3 py-1.5 rounded-full bg-pink-400/15 text-slate-800 text-xs font-bold">${t}</span>`).join('')}</div>`:''}${why.length?`<p class="text-xs font-bold text-slate-500">やってみて感じたこと</p><p class="mt-1 text-sm">${why.join('／')}</p>`:''}${nx.length?`<p class="mt-3 text-xs font-bold text-slate-500">選ぶ前に確かめたいこと</p><div class="mt-1 flex flex-wrap gap-2">${nx.map(n=>`<span class="px-3 py-1 rounded-full bg-quest-50 text-quest-700 text-xs font-bold">${NEXTL('next',n)}</span>`).join('')}</div>`:''}`:`<p class="text-sm text-slate-500">お子さまがふりかえりを書くと、ここに表示されます。</p>`)+`<p class="mt-3 text-xs text-slate-400">本人が共有している感想だけが届きます。進み具合やタイプ・数値は表示されません。</p>`);
 }
 function parentKnow(){
   return `<div class="p-4 space-y-4">
     <div class="px-1 pt-1"><h1 class="text-xl font-black text-quest-900">仕事を知る</h1><p class="mt-1 text-xs leading-relaxed text-slate-500">名前だけでは分からない、一日の流れや進路をのぞいてみましょう。全${JOBLIST.length}種、タップでひらきます。</p></div>
     ${['ゲーム','SNS','食・商品','ものづくり'].map(c=>{const L=JOBLIST.filter(j=>j.cat===c);return card(`<div class="flex items-center gap-2 pb-2"><span class="grid place-items-center w-8 h-8 rounded-lg bg-quest-50 text-quest-700 text-base">${(CATS.find(x=>x.k===c)||{e:''}).e}</span><h2 class="font-bold text-[15px]">${c}</h2><span class="ml-auto text-xs text-slate-400">${L.length}種</span></div>`+L.map(j=>`<details class="job-row border-t border-slate-100"><summary class="flex min-h-[48px] items-center gap-2.5 cursor-pointer text-sm font-bold"><span class="text-quest-600">${j.icon}</span><span class="flex-1">${j.job}</span><svg class="chev ico text-slate-400" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="pb-3 pl-7 space-y-1.5"><p class="text-xs text-slate-600 leading-relaxed">${j.real}</p><p class="text-xs"><b class="text-quest-700">一日：</b>${j.day}</p><p class="text-xs"><b class="text-quest-700">意外な一面：</b>${j.surprise}</p><p class="text-xs"><b class="text-quest-700">つながる進路：</b>${j.path}</p></div></details>`).join(''),'!py-2')}).join('')}
-    ${card(h2('🎓 今どきの進路ルート')+PATHS.map(([i,t,d])=>`<div class="flex gap-3 py-2"><span class="text-2xl">${i}</span><div><p class="font-bold text-sm">${t}</p><p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${d}</p></div></div>`).join('')+`<p class="mt-1 text-[11px] text-slate-400">※ 一例です。最新の情報は、学校や各校の案内で確認してください。</p>`)}
-    ${card(h2('🏷️ 名前より先に見る3つのこと')+`<ol class="text-sm space-y-1.5 list-decimal pl-5"><li>一日の作業の流れ</li><li>職場の環境・教育体制</li><li>入社後の相談先</li></ol><p class="mt-2 text-[11px] text-slate-500">会社の知名度と仕事内容は、分けて見ると比べやすくなります。</p>`)}
+    ${card(h2('🎓 今どきの進路ルート')+PATHS.map(([i,t,d])=>`<div class="flex gap-3 py-2"><span class="text-2xl">${i}</span><div><p class="font-bold text-sm">${t}</p><p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${d}</p></div></div>`).join('')+`<p class="mt-1 text-xs text-slate-400">※ 一例です。最新の情報は、学校や各校の案内で確認してください。</p>`)}
+    ${card(h2('🏷️ 名前より先に見る3つのこと')+`<ol class="text-sm space-y-1.5 list-decimal pl-5"><li>一日の作業の流れ</li><li>職場の環境・教育体制</li><li>入社後の相談先</li></ol><p class="mt-2 text-xs text-slate-500">会社の知名度と仕事内容は、分けて見ると比べやすくなります。</p>`)}
   </div>`;
 }
 function compareCard(){
   const mine=S.values, p=S.pvalues, both=mine.filter(v=>p.includes(v));
-  const col=(t,arr,on)=>`<div class="rounded-xl bg-slate-50 p-3"><p class="text-[11px] font-bold text-slate-500">${t}</p><div class="mt-1.5 flex flex-wrap gap-1.5">${arr.length?arr.map(v=>`<span class="px-2.5 py-1 rounded-full text-xs font-bold ${both.includes(v)?'bg-mint-500 text-white':'bg-white border border-slate-200 text-slate-600'}">${v}</span>`).join(''):'<span class="text-xs text-slate-400">未選択</span>'}</div></div>`;
+  const col=(t,arr,on)=>`<div class="rounded-xl bg-slate-50 p-3"><p class="text-xs font-bold text-slate-500">${t}</p><div class="mt-1.5 flex flex-wrap gap-1.5">${arr.length?arr.map(v=>`<span class="px-2.5 py-1 rounded-full text-xs font-bold ${both.includes(v)?'bg-mint-500 text-white':'bg-white border border-slate-200 text-slate-600'}">${v}</span>`).join(''):'<span class="text-xs text-slate-400">未選択</span>'}</div></div>`;
   return card(h2('⚖️ 大切にしたい条件をならべる')+`<p class="text-xs text-slate-500 -mt-1 mb-2">あなたが大切にしたい条件を3つまで選ぶと、お子さまと並べて見られます</p>
     <div class="flex gap-1.5 flex-wrap mb-3">${VALUES.map(v=>`<button data-act="val" data-v="${v}" class="px-3 py-1 rounded-full text-xs font-bold border ${p.includes(v)?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">${v}</button>`).join('')}</div>
     <div class="grid grid-cols-2 gap-2">${col('お子さま',mine)}${col('あなた',p)}</div>
@@ -408,9 +425,9 @@ function parentTalk(){
     ${!S.share?locked():card(h2('💬 きっかけ質問')+qs.map((q,i)=>`<button data-act="talked" data-i="${i}" class="w-full flex items-start gap-3 text-left py-2.5 ${i?'border-t border-slate-100':''}"><span class="mt-0.5 grid place-items-center w-6 h-6 rounded-full border-2 shrink-0 text-xs ${S.talked[i]?'bg-mint-500 border-mint-500 text-white':'border-slate-300 text-transparent'}">✓</span><span class="text-sm ${S.talked[i]?'text-slate-400 line-through':''}">${q}</span></button>`).join(''))}
     ${card(h2('👂 聞き方のコツ')+`<ol class="text-sm space-y-2 list-decimal pl-5"><li><b>先に、本人の考えを聞く</b>（自分の意見は後で）</li><li>答えが短くても、評価せずに受けとめる</li><li>結論を急がず、「次に確かめたいこと」を一緒に決める</li></ol>`)}
     ${S.share?compareCard():''}
-    ${S.share?card(h2('📋 学校・企業に聞いてみる質問')+(()=>{const ids=[...new Set(Object.values(S.reflect).flatMap(r=>r.next))];const list=ids.length?NEXT.filter(n=>ids.includes(n[0])):NEXT.slice(0,3);return `<ul class="space-y-2">${list.map(n=>`<li class="text-sm rounded-xl bg-slate-50 px-3 py-2">${n[2]}</li>`).join('')}</ul><p class="mt-2 text-[11px] text-slate-500">${ids.length?'お子さまが「確かめたい」と選んだ項目から作りました。':'お子さまのふりかえりが届くと、内容に合わせて変わります。'}</p>`})()):''}
+    ${S.share?card(h2('📋 学校・企業に聞いてみる質問')+(()=>{const ids=[...new Set(Object.values(S.reflect).flatMap(r=>r.next))];const list=ids.length?NEXT.filter(n=>ids.includes(n[0])):NEXT.slice(0,3);return `<ul class="space-y-2">${list.map(n=>`<li class="text-sm rounded-xl bg-slate-50 px-3 py-2">${n[2]}</li>`).join('')}</ul><p class="mt-2 text-xs text-slate-500">${ids.length?'お子さまが「確かめたい」と選んだ項目から作りました。':'お子さまのふりかえりが届くと、内容に合わせて変わります。'}</p>`})()):''}
     ${card(h2('🔁 声かけの言いかえ')+`<div class="space-y-3">${ng.map(([a,b])=>`<div class="text-sm"><p class="rounded-xl bg-slate-100 text-slate-500 px-3 py-2">${a}</p><p class="mt-1.5 rounded-xl bg-quest-50 text-quest-900 px-3 py-2 font-medium">→ ${b}</p></div>`).join('')}</div>`)}
-    ${card(h2('📝 対話メモ')+`<textarea id="memo" rows="3" placeholder="話してみて気づいたことを、自由にメモ" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">${S.memo}</textarea><p class="mt-1 text-[11px] text-slate-400">このメモはお子さまには表示されません。</p>`)}
+    ${card(h2('📝 対話メモ')+`<textarea id="memo" rows="3" placeholder="話してみて気づいたことを、自由にメモ" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">${S.memo}</textarea><p class="mt-1 text-xs text-slate-400">このメモはお子さまには表示されません。</p>`)}
   </div>`;
 }
 
@@ -429,7 +446,7 @@ function jobSheet(k){
     ${[['🕘 仕事の一日の流れ',j.day],['💡 意外な一面',j.surprise],['😮‍💨 大変なところ',j.hard],['📚 学校の勉強とのつながり',j.study],['🎓 つながる進路（一例）',j.path]].map(([a,b])=>`<div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-xs font-bold text-quest-700">${a}</p><p class="mt-1 text-sm">${b}</p></div>`).join('')}
     <div class="rounded-xl bg-spark-400/20 border border-spark-400/50 p-3 text-xs leading-relaxed"><b>求人票や説明だけでは分からないこと</b>：勤務時間・休日・職場の雰囲気・教育体制は、学校の先生や企業に質問して確かめましょう。</div>
     <button data-act="save" data-k="j:${k}" data-keep="1" class="w-full py-3 rounded-xl ${isSaved('j:'+k)?'bg-slate-100 text-slate-600':'bg-quest-600 text-white'} font-bold">${isSaved('j:'+k)?'♥ 気になるに追加済み':'♡ 気になるに追加'}</button>
-    <p class="text-[11px] text-slate-400">※ 仕事の一例です。実際の内容は会社や職場によって異なります。</p></div>`);
+    <p class="text-xs text-slate-400">※ 仕事の一例です。実際の内容は会社や職場によって異なります。</p></div>`);
 }
 /* ================= quest player ================= */
 function playQuest(id){ P={q:QUESTS.find(q=>q.id===id),step:0,phase:'q',pick:null,role:S.role}; S.lastQ=id; renderPlayer(); }
@@ -468,10 +485,10 @@ function renderPlayer(){
       <div class="mt-1.5 flex flex-wrap gap-2">${isP?PASK.map(a=>chip('ask',a,(R.ask||[]).includes(a))).join(''):NEXT.map(n=>chip('next',n[0],R.next.includes(n[0]))).join('')}</div>
       ${isP?'':`<p class="mt-3 text-xs font-bold text-slate-600">親に聞いてほしいこと・話したいこと</p>
       <div class="mt-1.5 flex flex-wrap gap-2">${TELL.map(t=>chip('tell',t,(R.tell||[]).includes(t))).join('')}</div>`}
-      <p class="mt-3 text-[11px] text-slate-500">答えは変わってもOK。まだ決まっていなくて大丈夫です。</p></div>
-    ${q.note?`<p class="mt-3 text-[11px] text-slate-400">${q.note}</p>`:''}
+      <p class="mt-3 text-xs text-slate-500">答えは変わってもOK。まだ決まっていなくて大丈夫です。</p></div>
+    ${q.note?`<p class="mt-3 text-xs text-slate-400">${q.note}</p>`:''}
     <p class="mt-3 text-xs font-bold text-quest-700 bg-quest-50 rounded-xl px-3 py-2 text-left">💬 ${mate}</p>
-    ${isP?'':`<p class="mt-3 text-[11px] text-slate-400 text-left">🔒 あなただけに見える傾向「${typeName(S.scores)}」は、マップで見られます。保護者には届きません。</p>
+    ${isP?'':`<p class="mt-3 text-xs text-slate-400 text-left">🔒 あなただけに見える傾向「${typeName(S.scores)}」は、マップで見られます。保護者には届きません。</p>
     <button data-act="shareRes" class="mt-4 w-full py-3 rounded-xl bg-white border border-quest-600 text-quest-700 font-bold">📤 出会った仕事を友だちに送る</button>`}
     <button data-act="finish" class="mt-3 w-full py-3.5 rounded-xl bg-quest-600 text-white font-bold hover:bg-quest-700 transition">${isP?'保護者ホームへ戻る':'ホームへ戻る'}</button></div>`;
   }
@@ -490,7 +507,7 @@ function render(){
   const views={student:{home:studentHome,discover:studentDiscover,saved:studentSaved,map:studentMap,me:studentMe},parent:{home:parentHome,know:parentKnow,talk:parentTalk}};
   $('#main').innerHTML=views[r][t]();
   $('#main').scrollTop=0;
-  $('#tabbar').innerHTML=`<div class="grid" style="grid-template-columns:repeat(${TABS[r].length},1fr)">${TABS[r].map(x=>`<button data-act="tab" data-v="${x.id}" class="flex flex-col items-center gap-0.5 py-2 ${t===x.id?'text-quest-600':'text-slate-400'}"><span class="text-xl ${t===x.id?'':'grayscale opacity-70'}">${x.i}</span><span class="text-[10px] font-bold whitespace-nowrap">${x.l}</span></button>`).join('')}</div>`;
+  $('#tabbar').innerHTML=`<div class="grid" style="grid-template-columns:repeat(${TABS[r].length},1fr)">${TABS[r].map(x=>`<button data-act="tab" data-v="${x.id}" class="flex flex-col items-center gap-0.5 py-2 ${t===x.id?'text-quest-600':'text-slate-400'}"><span class="text-xl ${t===x.id?'':'grayscale opacity-70'}">${x.i}</span><span class="text-[11px] font-bold whitespace-nowrap">${x.l}</span></button>`).join('')}</div>`;
 }
 
 /* ================= actions ================= */
