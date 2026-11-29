@@ -84,7 +84,8 @@ tailwind.config = { theme: { extend: {
   button[data-act]:not([class*="translate"]):active{transform:scale(.97)}
   .wm .ico{stroke-width:.9}
   summary{list-style:none}summary::-webkit-details-marker{display:none}
-  .job-row[open] .chev{transform:rotate(180deg)}.chev{transition:transform .2s;width:1.1em;height:1.1em}
+  .gstep:last-child .gline{display:none}
+.job-row[open] .chev{transform:rotate(180deg)}.chev{transition:transform .2s;width:1.1em;height:1.1em}
   .ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .grayscale .ico{opacity:.9}
 </style>
@@ -230,23 +231,54 @@ const gStep=(n,title,desc,pts,go)=>card(`<div class="flex gap-3"><span class="sh
 const gFaq=(q,a)=>`<details class="job-row border-t border-slate-100"><summary class="flex min-h-[48px] items-center gap-2.5 cursor-pointer text-sm font-bold"><span class="flex-1">${q}</span>${GCHEV}</summary><p class="pb-3 text-sm text-slate-600 leading-relaxed">${a}</p></details>`;
 const gRow=(i,t,d)=>`<div class="flex gap-3 py-2.5 border-t border-slate-100 first:border-t-0"><span class="shrink-0 grid place-items-center w-9 h-9 rounded-lg bg-quest-50 text-quest-700 text-lg">${i}</span><div class="min-w-0"><p class="text-sm font-bold">${t}</p><p class="text-xs text-slate-600 leading-relaxed">${d}</p></div></div>`;
 const guideBanner=()=>S.gOff?'':`<div class="relative flex items-center gap-3 rounded-2xl bg-quest-50 border border-quest-100 p-3 pr-10"><span class="shrink-0 grid place-items-center w-10 h-10 rounded-lg bg-white text-quest-700 text-xl">📖</span><div class="min-w-0"><p class="text-sm font-bold text-quest-900">はじめての方へ</p><button data-act="tab" data-v="guide" class="text-xs font-bold text-quest-600">使い方を見る →</button></div><button data-act="gdis" class="absolute top-1 right-1 w-8 h-8 grid place-items-center text-slate-400" aria-label="閉じる">✕</button></div>`;
+/* 画面の見本（押せない） */
+const mBtn=t=>`<span class="inline-flex items-center rounded-full bg-quest-600 text-white text-xs font-bold px-3.5 py-1.5">${t}</span>`;
+const mTab=(i,l)=>`<span class="inline-flex items-center gap-1 rounded-md bg-quest-50 text-quest-700 text-xs font-bold px-2 py-0.5 align-middle">${i} ${l}</span>`;
+const mChoice=ts=>ts.map(t=>`<span class="block rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">${t}</span>`).join('');
+const mChip=(ts,on=[])=>ts.map((t,i)=>`<span class="inline-block rounded-full border px-2.5 py-1 text-[11px] font-bold ${on.includes(i)?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">${on.includes(i)?'✓ ':''}${t}</span>`).join(' ');
+const mock=h=>`<div aria-hidden="true" class="pointer-events-none select-none rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-1.5"><p class="text-[11px] text-slate-400">画面のイメージ</p>${h}</div>`;
+const gOp=(n,act,desc,m='')=>`<div class="gstep flex gap-3"><div class="flex flex-col items-center"><span class="shrink-0 grid place-items-center w-7 h-7 rounded-full bg-quest-700 text-white text-sm font-bold">${n}</span><span class="gline flex-1 w-px bg-quest-100 mt-1"></span></div><div class="min-w-0 flex-1 pb-5"><p class="font-bold text-[15px] leading-snug">${act}</p><p class="mt-1 text-sm text-slate-600 leading-relaxed">${desc}</p>${m?`<div class="mt-2">${mock(m)}</div>`:''}</div></div>`;
+const gTask=(q,steps,go='')=>`<details class="job-row border-t border-slate-100"><summary class="flex min-h-[48px] items-center gap-2.5 cursor-pointer text-sm font-bold"><span class="flex-1">${q}</span>${GCHEV}</summary><ol class="pb-3 space-y-2">${steps.map((t,i)=>`<li class="flex gap-2 text-sm text-slate-600 leading-relaxed"><span class="shrink-0 grid place-items-center w-5 h-5 mt-0.5 rounded-full bg-quest-50 text-quest-700 text-[11px] font-bold">${i+1}</span><span class="flex-1">${t}</span></li>`).join('')}</ol>${go?`<div class="pb-3">${go}</div>`:''}</details>`;
 function guideView(){
   const P=S.role==='parent';
-  const intro=`<div class="px-1 pt-1"><h1 class="text-xl font-black text-quest-900">使い方</h1><p class="mt-1 text-xs leading-relaxed text-slate-500">キャリアクエストは、仕事を体験して知り、親子で話すきっかけをつくるアプリです。${P?'お子さまを評価したり、進み具合を確認したりするためのものではありません。':'診断や点数づけではなく、知らなかった仕事に出会うためのものです。'}</p></div>`;
-  const demo=card(`<h2 class="font-bold text-[15px]">ご利用にあたって</h2><ul class="mt-2 space-y-1.5 text-sm text-slate-600"><li class="flex gap-2"><span class="text-quest-600">✓</span><span class="flex-1">上の「高校生／保護者」で、見る画面を切り替えられます。</span></li><li class="flex gap-2"><span class="text-quest-600">✓</span><span class="flex-1">この画面では記録は保存されません。再読み込みすると、はじめの状態に戻ります。</span></li><li class="flex gap-2"><span class="text-quest-600">✓</span><span class="flex-1">仕事の内容や進路は「一例」です。実際は会社や学校によって異なります。</span></li></ul>`);
-  const steps=P?[
-    gStep(1,'「しる」で、今どきの仕事を知る','お子さまの時代の仕事は、名前だけでは分からないことが多くあります。',['仕事30種の「一日の流れ」「意外な一面」','今どきの進路ルート（一例）'],gGo('しるをひらく','data-act="tab" data-v="know"')),
-    gStep(2,'同じクエストを、やってみる','ホームの「保護者もやってみよう」から、お子さまと同じ3つの場面を体験できます。',['どちらかが終えると、相手に「一緒にやってみない？」と届きます','正解はありません。感じたままで選びます'],gGo('ホームへ','data-act="tab" data-v="home"')),
-    gStep(3,'「対話」で、話してみる','お子さまと保護者の両方が同じクエストを終えると、「会話カード」が開きます。',['きっかけの質問（お子さまの感想から）','聞き方のコツと、声かけの言いかえ'],gGo('対話をひらく','data-act="tab" data-v="talk"'))
+  const intro=card(P?`<h1 class="text-xl font-black text-quest-900">保護者の方の使い方</h1>
+    <p class="mt-2 text-sm text-slate-600 leading-relaxed">このアプリは、お子さまと同じ「仕事の体験」を親もやってみて、仕事の話をするきっかけをつくるものです。お子さまを評価したり、進み具合を確認したりするためのものではありません。</p>
+    <div class="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed"><p class="font-bold">やること（かんたん3つ）</p><ol class="mt-1.5 space-y-1 text-slate-600"><li>① ${mTab('📚','しる')}で、仕事の今を知る</li><li>② 同じクエストを、1つやってみる（約3分）</li><li>③ ${mTab('💬','対話')}を見て、話してみる</li></ol></div>`
+  :`<h1 class="text-xl font-black text-quest-900">使い方</h1>
+    <p class="mt-2 text-sm text-slate-600 leading-relaxed">「もしあなたがこの仕事の現場にいたら、どうする？」を3つの場面で選んで、いろいろな仕事に出会うアプリです。診断でも、テストでもありません。<b>正解も点数もなく、1回約3分</b>です。</p>
+    <div class="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed"><p class="font-bold">やること（かんたん3つ）</p><ol class="mt-1.5 space-y-1 text-slate-600"><li>① クエストで場面を選ぶ</li><li>② 出会った仕事を見て、ふりかえる</li><li>③ 気になったことを、親と話す</li></ol></div>`);
+  const first=card(`<h2 class="font-bold text-[16px]">はじめての3分：実際の操作</h2><p class="mt-0.5 mb-4 text-xs text-slate-500">この順番にタップすれば、最後まで進めます。</p>`+(P?[
+    gOp(1,'下のバーの「しる」をタップ','分野ごとに、仕事30種が並びます。仕事の名前をタップすると開き、「一日の流れ」「意外な一面」「つながる進路」（一例）が読めます。',mTab('📚','しる')+mChoice(['▾ ゲームプランナー','▸ ゲームデータアナリスト'])),
+    gOp(2,'ホームに戻り、クエストを1つ選ぶ',`ホームの「保護者もやってみよう」に、クエストのカードが並びます。気になるものを1つタップすると、体験が始まります。`,mTab('🏠','ホーム')+mChoice(['保護者もやってみよう','推しゲーの裏側（約3分）'])),
+    gOp(3,'場面を読んで、選択肢を1つタップ','場面が出ます。3つの選択肢から、「自分ならこう考える」に近いものを1つ選びます。正解はありません。選ぶと解説が出るので、読んだら次へ進みます。全部で3場面です。',mChoice(['選択肢A','選択肢B','選択肢C'])+`<div class="pt-1">${mBtn('次の場面へ →')}</div>`),
+    gOp(4,'結果を見て、ふりかえりを選ぶ','最後に「結果を見る」を押すと、出会った仕事が出ます。そのまま下へスクロールし、感じたことや、「お子さまに聞いてみたいこと」を、あてはまるものだけタップします（選ばなくてもかまいません）。',mChip(['仕事が少し身近になった','知らなかった一面があった','子どもの立場で考えてみた'],[0,2])),
+    gOp(5,'いちばん下の「保護者ホームへ戻る」をタップ',`お子さまが共有をオンにしている場合は、ホームの「お子さまのひとこと」に感想が表示されます。お子さまもこのクエストを終えると、「会話カード」が開きます。`,mBtn('保護者ホームへ戻る')),
+    gOp(6,'下のバーの「対話」で、話してみる','会話カードを開くと、お子さまの感想から作った「きっかけの質問」が出ます。聞き方のコツと、声かけの言いかえも読めます。これを見ながら、お子さまと話してみましょう。',mTab('💬','対話'))
   ]:[
-    gStep(1,'クエストで、仕事を体験する','ホームのクエストを選びます。3つの場面で「どうする？」を選ぶだけで、約3分です。',['正解や点数はありません','ゲーム・SNS・食品・ものづくりの4分野','最初に「好き」を答えると、マップで変化が見られます'],gGo('クエストを始める','data-act="start" data-id="q1"')),
-    gStep(2,'出会った仕事を知り、ふりかえる','結果には、そのクエストで出会った仕事が出ます。面白かったことを選んでふりかえります。',['気になる仕事は ♡ で保存','「発見」では、仕事30種をさがせます','ホームの「ぐうぜんの1本」で、ふだんと違う仕事にも出会えます'],gGo('発見をひらく','data-act="tab" data-v="discover"')),
-    gStep(3,'親と話すきっかけにする','「親に聞いてほしいこと」を選ぶと、共有オンのときだけ保護者に届きます。',['親子の両方が同じクエストを終えると、「会話カード」が開きます','共有はいつでもオン・オフできます'],gGo('マイページで共有設定','data-act="tab" data-v="me"'))
-  ];
-  const rows=P?[['🏠','ホーム','お子さまのひとこと（共有オンのとき）と、保護者向けクエスト'],['📚','しる','仕事30種の一日の流れと、今どきの進路ルート'],['💬','対話','会話カード、きっかけ質問、聞き方のコツ、言いかえ']]:[['🏠','ホーム','今日のクエストと、気になる仕事'],['🔎','発見','仕事30種とクエストを、分野や言葉でさがす'],['🔖','気になる','♡で保存した仕事とクエスト'],['🗺️','マップ','選んだ内容から見えた傾向と進路のイメージ（本人だけに見えます）'],['👤','マイページ','共有のオン・オフ、親子の会話カード']];
-  const tabs=card(`<h2 class="font-bold text-[15px] mb-1">画面の見かた</h2>`+rows.map(r=>gRow(...r)).join(''));
+    gOp(1,'ホームの青いカードの「はじめる」をタップ','ホームを開くと、「今日のおすすめ」のカードがあります。別のクエストは、カードを横にスワイプするか、下の「新着のクエスト」から選べます。',`<div class="rounded-lg bg-quest-700 text-white p-3"><p class="text-[11px] text-white/80">今日のおすすめ・約3分</p><p class="font-black text-sm">推しゲーの裏側</p><div class="mt-2">${mBtn('はじめる →').replace('bg-quest-600 text-white','bg-white text-quest-700')}</div></div>`),
+    gOp(2,'場面を読んで、選択肢を1つタップ','「あなたが運営メンバーなら？」のような場面が出ます。選択肢が3つ並ぶので、「自分ならこうする」に近いものを1つタップします。正解・不正解はありません。',mChoice(['プレイヤーを増やす案を出す','不具合の対応を先にする','チームで相談して決める'])),
+    gOp(3,'解説を読んで、「次の場面へ」をタップ','選ぶと、その選び方が現場でどう活きるかの解説が出ます。読んだら進みます。場面は全部で3つです。',mBtn('次の場面へ →')),
+    gOp(4,'「結果を見る」で、出会った仕事を見る','最後の画面に、「この体験で出会った仕事」が出ます。仕事の名前をタップすると、一日の流れや意外な一面が読めます。気になったら ♡ をタップして保存できます。',mBtn('結果を見る')),
+    gOp(5,'下へスクロールして、ふりかえりを選ぶ','面白かったこと、確かめたいこと、「親に聞いてほしいこと」を、あてはまるものだけタップします（複数OK。選ばなくても進めます）。「親に聞いてほしいこと」は、共有がオンのときだけ保護者に届きます。',mChip(['新しい発見があった','もっと知りたい','仕事の一日を聞いてみて！'],[0,2])),
+    gOp(6,'いちばん下の「ホームへ戻る」をタップ','ポイントが増えて、ホームに戻ります。クリアしたクエストは「マイページ」に、気になる仕事は「気になる」に残ります。',mBtn('ホームへ戻る'))
+  ]).join(''));
+  const tasks=card(`<h2 class="font-bold text-[16px] mb-1">やりたいこと別の操作</h2><p class="mb-1 text-xs text-slate-500">タップすると、手順が開きます。</p>`+(P?[
+    gTask('お子さまの感想を見たい',['下のバーの「ホーム」を開く','「お子さまのひとこと」を見る。お子さまが共有をオンにしていて、ふりかえりを書いたときだけ表示されます','表示がないときは、無理に聞き出さず、まず自分のクエストを進めてみましょう'],gGo('ホームへ','data-act="tab" data-v="home"')),
+    gTask('話し方に迷っている',['下のバーの「対話」を開く','「聞き方のコツ」と「声かけの言いかえ」を読む','会話カードが開いていれば、きっかけの質問から話してみる'],gGo('対話をひらく','data-act="tab" data-v="talk"')),
+    gTask('今どきの進路ルートを知りたい',['下のバーの「しる」を開く','気になる仕事の名前をタップして開く','「つながる進路」と「一日の流れ」を読む（内容は一例です）'],gGo('しるをひらく','data-act="tab" data-v="know"')),
+    gTask('お子さまがまだクエストを終えていない',['先に、保護者のクエストを終えておく','お子さまのホームに「保護者が〇〇をやってみました。一緒にやってみない？」と届く','お子さまが終えると、会話カードが開く'])
+  ]:[
+    gTask('仕事をさがしたい',['下のバーの「発見」をタップ','上の検索欄に、仕事名や好きなことを入力。または、「ゲーム」「SNS」などの分野ボタンで絞る','仕事の名前をタップすると、一日の流れ・大変なところ・意外な一面・進路が読める','気に入ったら「気になるに追加」をタップ'],gGo('発見をひらく','data-act="tab" data-v="discover"')),
+    gTask('保存した仕事を見直したい',['下のバーの「気になる」をタップ','♡ で保存した仕事とクエストが並ぶ','タップして、もう一度くわしく読める'],gGo('気になるをひらく','data-act="tab" data-v="saved"')),
+    gTask('ふだんと違う仕事に出会いたい',['ホームを少し下へスクロールし、「ぐうぜんの1本」のカードを探す','なぜこの仕事なのか、理由が書かれている。「くわしく見る」で内容を読む','気に入らなければ、「別の仕事にする」で次の1本が出る'],gGo('ホームへ','data-act="tab" data-v="home"')),
+    gTask('最初の「好き」を答えたい',['ホーム上部の「好きなことを教えてください」をタップ','当てはまるものを3つまでタップ','「3つで決める」をタップ','クエストを進めたあと、下のバーの「マップ」で、「ずっと選んでいること」と「変わったこと」が見られる（自分だけに表示）'],gGo('マップをひらく','data-act="tab" data-v="map"')),
+    gTask('保護者に感想を届ける／届けない',['下のバーの「マイページ」をタップ','「保護者と共有」のスイッチを切り替える','オン：ふりかえりの感想だけが届く。オフ：何も届かない（いつでも変更できる）'],gGo('マイページをひらく','data-act="tab" data-v="me"')),
+    gTask('親子の「会話カード」を開きたい',['保護者に、同じクエストをやってもらう','お互いが同じクエストを終えると、「マイページ」に会話カードが開く','カードの質問をきっかけに、話してみる'],gGo('マイページをひらく','data-act="tab" data-v="me"'))
+  ]).join(''),'!py-2');
+  const rows=P?[['🏠','ホーム','お子さまのひとこと（共有オンのとき）と、保護者向けクエスト'],['📚','しる','仕事30種の一日の流れと、今どきの進路ルート'],['💬','対話','会話カード、きっかけ質問、聞き方のコツ、言いかえ']]:[['🏠','ホーム','今日のクエスト、ぐうぜんの1本、気になる仕事'],['🔎','発見','仕事30種とクエストを、分野や言葉でさがす'],['🔖','気になる','♡で保存した仕事とクエスト'],['🗺️','マップ','選んだ内容から見えた傾向、最初の好きとの比較（本人だけに見えます）'],['👤','マイページ','共有のオン・オフ、親子の会話カード、クリアしたクエスト']];
+  const tabs=card(`<h2 class="font-bold text-[16px] mb-1">下のバーの見かた</h2>`+rows.map(r=>gRow(...r)).join(''));
   const share='共有オンのとき、ふりかえりで選んだ感想（面白かったこと、聞いてほしいこと）だけです。タイプ・数値・進み具合は見えません。';
-  const faq=card(`<h2 class="font-bold text-[15px] mb-1">よくある疑問</h2>`+(P?[
+  const faq=card(`<h2 class="font-bold text-[16px] mb-1">よくある疑問</h2>`+(P?[
     gFaq('お子さまの何が見えますか？',share+'共有は、お子さまがいつでもオン・オフできます。'),
     gFaq('保護者は、何をすればいいですか？','評価せず、まず聞くことです。「対話」の聞き方のコツと言いかえが役に立ちます。'),
     gFaq('親子で一緒にやると、どうなりますか？','どちらかが終えると、相手に「一緒にやってみない？」と届きます。両方が終えると、会話カードが開きます。'),
@@ -254,10 +286,12 @@ function guideView(){
   ]:[
     gFaq('これは診断ですか？','いいえ。選んだ内容から見えた傾向を、マップで本人だけに見せています。決めつけるものではありません。'),
     gFaq('保護者には、何が見えますか？',share+'共有はマイページで、いつでもオン・オフできます。'),
-    gFaq('親子で一緒にやると、どうなりますか？','どちらかが終えると、相手に「一緒にやってみない？」と届きます。両方が終えると、会話カードが開きます。'),
+    gFaq('選び間違えることはありますか？','ありません。正解がないので、直感で選んで大丈夫です。何度やっても構いません。'),
     gFaq('仕事の内容は正確ですか？','一例です。勤務時間や職場の雰囲気、教育体制は、学校の先生や企業に確かめましょう。')
   ]).join(''),'!py-2');
-  return `<div class="p-4 space-y-4">${intro}${demo}${steps.join('')}${tabs}${faq}</div>`;
+  const note=`<p class="px-1 text-xs leading-relaxed text-slate-400">上の「高校生／保護者」で、見る画面を切り替えられます。この画面では記録は保存されず、再読み込みするとはじめの状態に戻ります。</p>`;
+  const start=P?'':`<div class="px-1">${gGo('さっそく、クエストを始める','data-act="start" data-id="q1"')}</div>`;
+  return `<div class="p-4 space-y-4">${intro}${first}${tasks}${tabs}${faq}${note}</div>`;
 }
 
 const TABS = {
