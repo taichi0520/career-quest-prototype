@@ -56,6 +56,12 @@ tailwind.config = { theme: { extend: {
   .noscroll.overflow-x-auto{padding-top:6px;padding-bottom:6px;margin-top:-6px;margin-bottom:-6px}
   /* チップ類は実寸も40px以上に */
   [data-act=rtag],[data-act=val],[data-act=route],[data-act=filter],[data-act=soon]{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  /* 動きと手がかり */
+  #sheetBody::before{content:"";display:block;flex:none;width:36px;height:4px;border-radius:2px;background:#cbd5e1;margin:8px auto 0}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  #sheet>div:first-child{animation:fadein .25s ease both}
+  button[data-act]{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
+  button[data-act]:not([class*="translate"]):active{transform:scale(.97)}
   .wm .ico{stroke-width:.9}
   summary{list-style:none}summary::-webkit-details-marker{display:none}
   .job-row[open] .chev{transform:rotate(180deg)}.chev{transition:transform .2s;width:1.1em;height:1.1em}
@@ -221,11 +227,11 @@ function radar(sc, cls='w-full max-w-[260px]'){
   const CX=150,CY=150,R=100,n=5;
   const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [CX+Math.cos(a)*R*v/100, CY+Math.sin(a)*R*v/100]};
   let h='';
-  [25,50,75,100].forEach(l=>h+=`<polygon points="${AX.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" stroke="#e0e7ff"/>`);
-  AX.forEach((_,i)=>{const [x,y]=pt(i,100);h+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#e0e7ff"/>`});
-  h+=`<polygon points="${AX.map((a,i)=>pt(i,sc[a.k]).join(',')).join(' ')}" fill="rgba(99,102,241,.3)" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round"/>`;
-  AX.forEach((a,i)=>{const [x,y]=pt(i,sc[a.k]);h+=`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#6366f1" stroke-width="2.5"/>`;
-    const [lx,ly]=pt(i,127);h+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#4338ca">${a.label}</text>`});
+  [25,50,75,100].forEach(l=>h+=`<polygon points="${AX.map((_,i)=>pt(i,l).join(',')).join(' ')}" fill="none" stroke="#dce6f4"/>`);
+  AX.forEach((_,i)=>{const [x,y]=pt(i,100);h+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#dce6f4"/>`});
+  h+=`<polygon points="${AX.map((a,i)=>pt(i,sc[a.k]).join(',')).join(' ')}" fill="rgba(31,78,140,.2)" stroke="#1f4e8c" stroke-width="2.5" stroke-linejoin="round"/>`;
+  AX.forEach((a,i)=>{const [x,y]=pt(i,sc[a.k]);h+=`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#1f4e8c" stroke-width="2.5"/>`;
+    const [lx,ly]=pt(i,127);h+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="#173d70">${a.label}</text>`});
   return `<svg viewBox="0 0 300 300" class="${cls} h-auto mx-auto">${h}</svg>`;
 }
 function bars(sc){
@@ -336,8 +342,8 @@ function results(){
   const qs=QUESTS.filter(x=>(S.filter==='全て'||x.cat===S.filter)&&(!q||(x.title+x.cat).toLowerCase().includes(q)));
   const js=JOBLIST.filter(j=>(S.filter==='全て'||j.cat===S.filter)&&(!q||(j.job+j.real+j.cat+L(j.ax)).toLowerCase().includes(q)));
   if(!qs.length&&!js.length) return '<p class="text-center text-sm text-slate-500 py-10">見つかりませんでした。別の言葉で探してみましょう。</p>';
-  return (qs.length?`<p class="text-xs font-bold text-slate-500">クエスト ${qs.length}件</p>`+qs.map(qRow).join(''):'')
-    +(js.length?`<p class="pt-2 text-xs font-bold text-slate-500">${q?'仕事':'気になる仕事'} ${js.length}件</p>`+js.map(jRow).join(''):'');
+  return (qs.length?`<p class="flex items-baseline gap-2 text-sm font-bold text-quest-900">クエスト<span class="text-xs font-normal text-slate-400">${qs.length}件</span></p>`+qs.map(qRow).join(''):'')
+    +(js.length?`<p class="flex items-baseline gap-2 pt-3 text-sm font-bold text-quest-900">${q?'仕事':'気になる仕事'}<span class="text-xs font-normal text-slate-400">${js.length}件</span></p>`+js.map(jRow).join(''):'');
 }
 function studentDiscover(){
   return `<div class="p-4 space-y-4">
@@ -347,7 +353,7 @@ function studentDiscover(){
 }
 function studentSaved(){
   const sq=QUESTS.filter(q=>isSaved('q:'+q.id)), sj=JOBLIST.filter(j=>isSaved('j:'+j.id));
-  if(!sq.length&&!sj.length) return `<div class="p-8 text-center"><p class="text-5xl">🔖</p><p class="mt-3 font-bold">まだ「気になる」がありません</p><p class="mt-1 text-sm text-slate-500">クエストや仕事の ♡ を押すと、ここに集まります。</p><button data-act="tab" data-v="discover" class="mt-5 rounded-full bg-quest-600 text-white text-sm font-bold px-6 py-3">発見を見にいく</button></div>`;
+  if(!sq.length&&!sj.length) return `<div class="p-8 text-center"><span class="mx-auto grid place-items-center w-16 h-16 rounded-full bg-quest-50 border border-quest-100 text-quest-700 text-3xl">🔖</span><p class="mt-3 font-bold">まだ「気になる」がありません</p><p class="mt-1 text-sm text-slate-500">クエストや仕事の ♡ を押すと、ここに集まります。</p><button data-act="tab" data-v="discover" class="mt-5 rounded-full bg-quest-600 text-white text-sm font-bold px-6 py-3">発見を見にいく</button></div>`;
   return `<div class="p-4 space-y-3">${sq.length?'<p class="text-xs font-bold text-slate-500">クエスト</p>'+sq.map(qRow).join(''):''}${sj.length?'<p class="pt-2 text-xs font-bold text-slate-500">仕事</p>'+sj.map(jRow).join(''):''}</div>`;
 }
 function studentMe(){
