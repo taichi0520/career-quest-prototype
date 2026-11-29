@@ -240,6 +240,9 @@ const mChip=(ts,on=[])=>ts.map((t,i)=>`<span class="inline-block rounded-full bo
 const mock=h=>`<div aria-hidden="true" class="pointer-events-none select-none rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-1.5"><p class="text-[11px] text-slate-400">画面のイメージ（見本のため、押せません）</p>${h}</div>`;
 const gOp=(n,act,desc,m='',go='')=>`<div class="gstep flex gap-3"><div class="flex flex-col items-center"><span class="shrink-0 grid place-items-center w-7 h-7 rounded-full bg-quest-700 text-white text-sm font-bold">${n}</span><span class="gline flex-1 w-px bg-quest-100 mt-1"></span></div><div class="min-w-0 flex-1 pb-5"><p class="font-bold text-[15px] leading-snug">${act}</p><p class="mt-1 text-sm text-slate-600 leading-relaxed">${desc}</p>${m?`<div class="mt-2">${mock(m)}</div>`:''}${go}</div></div>`;
 const gTask=(q,steps,go='')=>`<details class="job-row border-t border-slate-100"><summary class="flex min-h-[48px] items-center gap-2.5 cursor-pointer text-sm font-bold"><span class="flex-1">${q}</span>${GCHEV}</summary><ol class="pb-3 space-y-2">${steps.map((t,i)=>`<li class="flex gap-2 text-sm text-slate-600 leading-relaxed"><span class="shrink-0 grid place-items-center w-5 h-5 mt-0.5 rounded-full bg-quest-50 text-quest-700 text-[11px] font-bold">${i+1}</span><span class="flex-1">${t}</span></li>`).join('')}</ol>${go?`<div class="pb-3">${go}</div>`:''}</details>`;
+function resetCard(){
+  return `<div class="rounded-2xl border border-slate-200 bg-white p-4"><p class="text-sm font-bold">この端末に保存しています</p><p class="mt-1 text-xs leading-relaxed text-slate-500">記録は、このブラウザだけに保存されます。別のスマホやパソコンには引き継がれません。ブラウザのデータを消すと、なくなります。</p>${S.resetAsk?`<p class="mt-3 text-xs font-bold text-slate-700">すべての記録を消して、最初の状態に戻します。よろしいですか？</p><div class="mt-2 flex gap-2"><button data-act="resetDo" class="rounded-full bg-slate-800 text-white text-sm font-bold px-4 py-2">消して、やり直す</button><button data-act="resetNo" class="rounded-full border border-slate-300 text-slate-600 text-sm font-bold px-4 py-2">やめる</button></div>`:`<button data-act="resetAsk" class="mt-3 rounded-full border border-slate-300 text-slate-600 text-sm font-bold px-4 py-2">最初からやり直す</button>`}</div>`;
+}
 function guideView(){
   const P=S.role==='parent';
   const intro=card(P?`<h1 class="text-xl font-black text-quest-900">保護者の方の使い方</h1>
@@ -283,14 +286,16 @@ function guideView(){
     gFaq('お子さまの何が見えますか？',share+'共有は、お子さまがいつでもオン・オフできます。'),
     gFaq('保護者は、何をすればいいですか？','評価せず、まず聞くことです。「対話」の聞き方のコツと言いかえが役に立ちます。'),
     gFaq('親子で一緒にやると、どうなりますか？','どちらかが終えると、相手に「一緒にやってみない？」と届きます。両方が終えると、会話カードが開きます。'),
+    gFaq('記録は残りますか？','このブラウザに保存されます。別のスマホやパソコンには引き継がれません。'),
     gFaq('仕事の内容は正確ですか？','一例です。勤務時間や職場の雰囲気、教育体制は、学校の先生や企業に確かめてください。')
   ]:[
     gFaq('これは診断ですか？','いいえ。選んだ内容から見えた傾向を、マップで本人だけに見せています。決めつけるものではありません。'),
     gFaq('保護者には、何が見えますか？',share+'共有はきろくで、いつでもオン・オフできます。'),
     gFaq('選び間違えることはありますか？','ありません。正解がないので、直感で選んで大丈夫です。何度やっても構いません。'),
+    gFaq('記録は残りますか？','このブラウザに保存されます。別のスマホやパソコンには引き継がれません。「きろく」の一番下から、消してやり直すこともできます。'),
     gFaq('仕事の内容は正確ですか？','一例です。勤務時間や職場の雰囲気、教育体制は、学校の先生や企業に確かめましょう。')
   ]).join(''),'!py-2');
-  const note=`<p class="px-1 text-xs leading-relaxed text-slate-400">上の「高校生／保護者」で、見る画面を切り替えられます。この画面では記録は保存されず、再読み込みするとはじめの状態に戻ります。</p>`;
+  const note=`<p class="px-1 text-xs leading-relaxed text-slate-400">上の「高校生／保護者」で、見る画面を切り替えられます。</p>${resetCard()}`;
   return `<div class="p-4 space-y-4">${intro}${first}${tasks}${tabs}${faq}${note}</div>`;
 }
 
@@ -307,8 +312,13 @@ const S = {
   xp:120, scores:{analysis:35,creative:40,empathy:30,challenge:25,team:30},
   done:[], history:[], share:true, bannerOff:false, bellRead:false,
   filter:'全て', q:'', saved:[], talked:{}, memo:'',
-  route:'まだ決めていない', likes:null, likesSkip:false, lkDraft:[], values:[], pvalues:[], reflect:{}, lastQ:null, pdone:[], preflect:{}
+  route:'まだ決めていない', likes:null, likesSkip:false, gu:0, resetAsk:false, lkDraft:[], values:[], pvalues:[], reflect:{}, lastQ:null, pdone:[], preflect:{}
 };
+/* ===== ブラウザ保存（この端末のブラウザだけ。アカウントなし） ===== */
+const SAVE_KEY='career-quest-proto-v1';
+const SAVE_FIELDS=['xp','scores','done','history','share','bannerOff','bellRead','saved','talked','memo','route','values','pvalues','reflect','pdone','preflect','likes','likesSkip','gOff','gu'];
+function loadSaved(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;const d=JSON.parse(raw);SAVE_FIELDS.forEach(k=>{if(d[k]!==undefined&&typeof d[k]===typeof S[k]||(d[k]!==undefined&&S[k]===null))S[k]=d[k]});if(Array.isArray(S.done))S.done=S.done.filter(id=>QUESTS.some(q=>q.id===id));if(Array.isArray(S.saved))S.saved=S.saved.filter(k=>k.startsWith('q:')?QUESTS.some(q=>q.id===k.slice(2)):JOBLIST.some(j=>j.id===k.slice(2)))}catch(e){}}
+function persist(){try{const o={};SAVE_FIELDS.forEach(k=>o[k]=S[k]);localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){}}
 let P = null; // quest player
 
 /* ================= helpers ================= */
@@ -590,6 +600,7 @@ function studentMe(){
     ${talkCards()}
     ${card(h2('🏆 クリアしたクエスト')+(S.done.length?`<ul class="space-y-2">${S.done.map(id=>{const q=QUESTS.find(x=>x.id===id);return `<li class="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2 text-sm"><span class="text-xl">${q.emoji}</span>${q.title}</li>`}).join('')}</ul>`:`<p class="text-sm text-slate-500">まだクリアしたクエストはありません。</p>`))}
     <button data-act="bell" class="w-full flex items-center justify-between rounded-2xl bg-white border border-slate-200 shadow-sm px-4 py-4 text-sm font-bold"><span>🔔 お知らせ</span><span class="text-slate-400">›</span></button>
+    ${resetCard()}
   </div>`;
 }
 function studentMap(){
@@ -738,6 +749,7 @@ function render(){
   const views={student:{home:studentHome,discover:studentDiscover,saved:studentSaved,map:studentMap,me:studentMe,guide:guideView},parent:{home:parentHome,know:parentKnow,talk:parentTalk,guide:guideView}};
   $('#main').innerHTML=views[r][t]();
   $('#main').scrollTop=0;
+  persist();
   $('#tabbar').innerHTML=`<div class="grid" style="grid-template-columns:repeat(${TABS[r].length},1fr)">${TABS[r].map(x=>`<button data-act="tab" data-v="${x.id}" class="flex flex-col items-center gap-0.5 py-2 ${t===x.id?'text-quest-600':'text-slate-400'}"><span class="text-xl ${t===x.id?'':'grayscale opacity-70'}">${x.i}</span><span class="text-[11px] font-bold whitespace-nowrap">${x.l}</span></button>`).join('')}</div>`;
 }
 
@@ -752,6 +764,9 @@ document.addEventListener('click',e=>{
   else if(a==='share'){const st=$('#main').scrollTop;S.share=!S.share;render();$('#main').scrollTop=st;toast(S.share?'保護者との共有をオンにしました':'共有をオフにしました');}
   else if(a==='dismiss'){S.bannerOff=true;render();}
   else if(a==='gdis'){S.gOff=true;render();}
+  else if(a==='resetAsk'){const st=$('#main').scrollTop;S.resetAsk=true;render();$('#main').scrollTop=st;}
+  else if(a==='resetNo'){const st=$('#main').scrollTop;S.resetAsk=false;render();$('#main').scrollTop=st;}
+  else if(a==='resetDo'){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload();}
   else if(a==='likes'){S.lkDraft=(S.likes||[]).slice();likesSheet();}
   else if(a==='lk'){const D=S.lkDraft;if(D.includes(d.v))S.lkDraft=D.filter(x=>x!==d.v);else if(D.length<3)S.lkDraft=[...D,d.v];else toast('えらべるのは3つまでです');likesSheet();}
   else if(a==='lkSave'){if(!S.lkDraft.length)return;S.likes=S.lkDraft.slice();closeSheet();const st=$('#main').scrollTop;render();$('#main').scrollTop=st;toast('保存しました。マップで変化が見られます');}
@@ -784,6 +799,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{ if(e.target.id==='memo') S.memo=e.target.value; if(e.target.id==='q'){S.q=e.target.value;$('#qres').innerHTML=results();} });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+loadSaved();
 render();
 
 /* ===== 線画アイコン：描画後に絵文字をSVGへ差し替え（機能は変えない） ===== */
