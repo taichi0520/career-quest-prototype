@@ -4,6 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>キャリアクエスト | ホーム</title>
+<meta name="description" content="仕事を知って、親子で話すきっかけに。高校生と保護者のためのキャリア体験プロトタイプ。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173d70">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="キャリアクエスト">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="キャリアクエスト">
+<meta property="og:title" content="キャリアクエスト｜仕事を知って、親子で話すきっかけに">
+<meta property="og:description" content="高校生と保護者のためのキャリア体験（プロトタイプ）。">
+<meta property="og:url" content="https://taichi0520.github.io/career-quest-prototype/">
+<meta property="og:image" content="https://taichi0520.github.io/career-quest-prototype/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
@@ -508,6 +528,7 @@ function renderPlayer(){
 function render(){
   const r=S.role, t=S.tab[r];
   $('#hdr').className='relative z-20 text-white px-4 pt-2.5 pb-2.5 shrink-0 hdr-'+r;
+  try{document.querySelector('meta[name=theme-color]').setAttribute('content',r==='parent'?'#245a4f':'#173d70')}catch(e){}
   $('#roleName').textContent=ROLE_SUB[r];
   $('#roleSw').innerHTML=Object.entries(ROLES).map(([k,l])=>`<button data-act="role" data-v="${k}" class="py-1.5 rounded-full transition ${r===k?'bg-white text-slate-900':'text-white/80'}">${l}</button>`).join('');
   const views={student:{home:studentHome,discover:studentDiscover,saved:studentSaved,map:studentMap,me:studentMe},parent:{home:parentHome,know:parentKnow,talk:parentTalk}};
