@@ -240,7 +240,7 @@ function guideView(){
     gStep(3,'「対話」で、話してみる','お子さまと保護者の両方が同じクエストを終えると、「会話カード」が開きます。',['きっかけの質問（お子さまの感想から）','聞き方のコツと、声かけの言いかえ'],gGo('対話をひらく','data-act="tab" data-v="talk"'))
   ]:[
     gStep(1,'クエストで、仕事を体験する','ホームのクエストを選びます。3つの場面で「どうする？」を選ぶだけで、約3分です。',['正解や点数はありません','ゲーム・SNS・食品・ものづくりの4分野'],gGo('クエストを始める','data-act="start" data-id="q1"')),
-    gStep(2,'出会った仕事を知り、ふりかえる','結果には、そのクエストで出会った仕事が出ます。面白かったことを選んでふりかえります。',['気になる仕事は ♡ で保存','「発見」では、仕事30種をさがせます'],gGo('発見をひらく','data-act="tab" data-v="discover"')),
+    gStep(2,'出会った仕事を知り、ふりかえる','結果には、そのクエストで出会った仕事が出ます。面白かったことを選んでふりかえります。',['気になる仕事は ♡ で保存','「発見」では、仕事30種をさがせます','ホームの「ぐうぜんの1本」で、ふだんと違う仕事にも出会えます'],gGo('発見をひらく','data-act="tab" data-v="discover"')),
     gStep(3,'親と話すきっかけにする','「親に聞いてほしいこと」を選ぶと、共有オンのときだけ保護者に届きます。',['親子の両方が同じクエストを終えると、「会話カード」が開きます','共有はいつでもオン・オフできます'],gGo('マイページで共有設定','data-act="tab" data-v="me"'))
   ];
   const rows=P?[['🏠','ホーム','お子さまのひとこと（共有オンのとき）と、保護者向けクエスト'],['📚','しる','仕事30種の一日の流れと、今どきの進路ルート'],['💬','対話','会話カード、きっかけ質問、聞き方のコツ、言いかえ']]:[['🏠','ホーム','今日のクエストと、気になる仕事'],['🔎','発見','仕事30種とクエストを、分野や言葉でさがす'],['🔖','気になる','♡で保存した仕事とクエスト'],['🗺️','マップ','選んだ内容から見えた傾向と進路のイメージ（本人だけに見えます）'],['👤','マイページ','共有のオン・オフ、親子の会話カード']];
@@ -321,9 +321,31 @@ function qTile(q,reason=''){
     ${reason?`<span class="block mt-1 text-xs font-bold text-quest-600">${reason}</span>`:''}</button>
     ${S.role==='parent'?'':`<div class="absolute top-4 right-4">${heart('q:'+q.id)}</div>`}</div>`;
 }
-function jTile(j){
+
+/* ===== ぐうぜんの1本：ふだんの選び方から「遠い」仕事に、計画的に出会う ===== */
+function farJobs(){
+  const t=top2(S.scores);
+  const touched=new Set([...S.done.map(id=>QUESTS.find(q=>q.id===id).cat),...S.saved.filter(k=>k.startsWith('j:')).map(k=>J(k.slice(2)).cat)]);
+  return JOBLIST.filter(j=>!t.includes(j.ax)&&!S.saved.includes('j:'+j.id))
+    .map(j=>[j,S.scores[j.ax]+(touched.has(j.cat)?15:0)])
+    .sort((a,b)=>a[1]-b[1]||a[0].id.localeCompare(b[0].id)).map(x=>x[0]);
+}
+function guCard(){
+  const f=farJobs(); if(!f.length) return '';
+  const j=f[(S.gu||0)%f.length], t=top2(S.scores)[0];
+  const fresh=!S.done.some(id=>QUESTS.find(q=>q.id===id).cat===j.cat)&&!S.saved.some(k=>k.startsWith('j:')&&J(k.slice(2)).cat===j.cat);
+  const why=`いまは「${L(t)}」を活かす選択が多め。この仕事は「${L(j.ax)}」が活きる、少し遠い仕事です。${fresh?`まだ見ていない「${j.cat}」の分野です。`:''}`;
+  return `<section class="rounded-2xl bg-white border border-slate-200 border-l-4 !border-l-spark-500 shadow-sm p-4">
+    <div class="flex items-center gap-2"><span class="rounded-full bg-spark-500 text-white text-xs font-bold px-2.5 py-0.5">ぐうぜんの1本</span><span class="text-xs text-slate-400">ふだんと違う仕事に出会う</span></div>
+    <div class="mt-3 flex items-center gap-3"><span class="shrink-0 grid place-items-center w-12 h-12 rounded-xl bg-spark-400/20 text-spark-500 text-2xl">${j.icon}</span><div class="min-w-0"><p class="font-bold">${j.job}</p><p class="text-xs text-slate-500">${j.cat}・${L(j.ax)}が活きる</p></div><div class="ml-auto shrink-0">${heart('j:'+j.id)}</div></div>
+    <p class="mt-2 text-sm text-slate-600 leading-relaxed">${why}</p>
+    <p class="mt-2 text-xs text-slate-600 leading-relaxed rounded-lg bg-slate-50 px-3 py-2"><b class="text-quest-700">意外な一面：</b>${j.surprise}</p>
+    <div class="mt-3 flex gap-2"><button data-act="job" data-k="${j.id}" class="rounded-full bg-quest-600 text-white text-sm font-bold px-4 py-2">くわしく見る</button><button data-act="gu" class="rounded-full bg-white border border-slate-200 text-slate-600 text-sm font-bold px-4 py-2">別の仕事にする</button></div></section>`;
+}
+
+function jTile(j,far){
   return `<div class="relative shrink-0 w-[170px] rounded-2xl bg-white border border-slate-200 shadow-sm p-3 cursor-pointer" data-act="job" data-k="${j.id}">
-    <span class="grid place-items-center h-16 rounded-xl bg-spark-400/20 text-3xl">${j.icon}</span>
+    <span class="grid place-items-center h-16 rounded-xl bg-spark-400/20 text-3xl">${j.icon}</span>${far?'<span class="absolute top-4 left-4 rounded-full bg-spark-500 text-white text-[11px] font-bold px-2 py-0.5">ぐうぜん</span>':''}
     <p class="mt-2 font-bold text-sm leading-snug">${j.job}</p>
     <p class="mt-1 text-xs text-slate-500">${L(j.ax)}が活きる仕事の一例</p>
     <div class="absolute top-4 right-4">${heart('j:'+j.id)}</div></div>`;
@@ -390,9 +412,10 @@ function studentHome(){
     <div class="flex gap-3 overflow-x-auto noscroll snap-x snap-mandatory -mx-4 px-4">${hero}</div>
     <div class="flex gap-2 overflow-x-auto noscroll -mx-4 px-4">${chips.map(([i,l,a])=>`<button ${a} class="shrink-0 flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-600 shadow-sm"><span>${i}</span>${l}</button>`).join('')}</div>
     ${nudgeS()}${S.done.some(id=>S.pdone.includes(id))?`<button data-act="tab" data-v="me" class="w-full text-left rounded-2xl bg-mint-500/10 border border-mint-500/40 p-4 text-sm font-bold">💬 親子の会話カードが開きました <span class="text-quest-700">→ 見る</span></button>`:''}
+    ${guCard()}
     ${shelf('🎮 新着のクエスト',QUESTS.map(q=>qTile(q)).join(''),`<button data-act="tab" data-v="discover" class="text-xs font-bold text-quest-600">すべて →</button>`)}
     ${rec.length?shelf('✨ あなたの傾向におすすめ',rec.map(q=>qTile(q,L(best(q)[0])+'が活きる')).join('')):''}
-    ${shelf('🧭 気になる仕事をのぞく（全'+JOBLIST.length+'種）',JOBLIST.slice().sort((a,b)=>S.scores[b.ax]-S.scores[a.ax]).slice(0,10).map(jTile).join(''),`<button data-act="cat" data-k="全て" class="text-xs font-bold text-quest-600">すべて見る →</button>`)}
+    ${shelf('🧭 気になる仕事をのぞく（全'+JOBLIST.length+'種）',(()=>{const near=JOBLIST.slice().sort((a,b)=>S.scores[b.ax]-S.scores[a.ax]).slice(0,8),far=farJobs().slice(0,2);return [...near.slice(0,2),...far.slice(0,1),...near.slice(2,5),...far.slice(1,2),...near.slice(5)].map(j=>jTile(j,far.includes(j))).join('')})(),`<button data-act="cat" data-k="全て" class="text-xs font-bold text-quest-600">すべて見る →</button>`)}
     <p class="text-center text-xs text-slate-400">新しいクエストは順次追加されます</p>
   </div>`;
 }
@@ -588,6 +611,7 @@ document.addEventListener('click',e=>{
   else if(a==='share'){const st=$('#main').scrollTop;S.share=!S.share;render();$('#main').scrollTop=st;toast(S.share?'保護者との共有をオンにしました':'共有をオフにしました');}
   else if(a==='dismiss'){S.bannerOff=true;render();}
   else if(a==='gdis'){S.gOff=true;render();}
+  else if(a==='gu'){const st=$('#main').scrollTop;S.gu=(S.gu||0)+1;render();$('#main').scrollTop=st;}
   else if(a==='filter'){S.filter=d.v;render();}
   else if(a==='goSearch'){S.tab.student='discover';render();const i=$('#q');if(i)i.focus();}
   else if(a==='cat'){S.filter=d.k;S.q='';S.tab.student='discover';render();}
