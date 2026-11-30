@@ -255,24 +255,25 @@ function guideView(){
     gOp(1,'下のバーの「知る」をタップ','分野ごとに、仕事30種が並びます。仕事の名前をタップすると開き、「一日の流れ」「意外な一面」「つながる進路」（一例）が読めます。',mTab('📚','知る')+mChoice(['▾ ゲームプランナー','▸ ゲームデータアナリスト']),gGo('「知る」を開く','data-act="tab" data-v="know"')),
     gOp(2,'ホームに戻り、クエストを1つ選ぶ',`ホームの「保護者もやってみよう」に、クエストのカードが並びます。気になるものを1つタップすると、体験が始まります。`,mTab('🏠','ホーム')+mChoice(['保護者もやってみよう','推しゲーの裏側（約3分）']),gGo('ホームを開く','data-act="tab" data-v="home"')),
     gOp(3,'場面を読んで、選択肢を1つタップ','場面が出ます。3つの選択肢から、「自分ならこう考える」に近いものを1つ選びます。正解はありません。選ぶと解説が出るので、読んだら次へ進みます。全部で3場面です。',mChoice(['選択肢A','選択肢B','選択肢C'])+`<div class="pt-1">${mBtn('次の場面へ →')}</div>`),
-    gOp(4,'結果を見て、振り返りを選ぶ','最後に「結果を見る」を押すと、出会った仕事が出ます。そのまま下へスクロールし、感じたことや、「お子様に聞いてみたいこと」を、あてはまるものだけタップします（選ばなくてもかまいません）。',mChip(['仕事が少し身近になった','知らなかった一面があった','子どもの立場で考えてみた'],[0,2])),
+    gOp(4,'結果を見て、振り返りを選ぶ','最後に「結果を見る」を押すと、そのクエストに関わる仕事が出ます。そのまま下へスクロールし、感じたことや、「お子様に聞いてみたいこと」を、あてはまるものだけタップします（選ばなくてもかまいません）。',mChip(['仕事が少し身近になった','知らなかった一面があった','子どもの立場で考えてみた'],[0,2])),
     gOp(5,'一番下の「保護者ホームへ戻る」をタップ',`お子様が共有をオンにしている場合は、ホームの「お子様の一言」に感想が表示されます。お子様もこのクエストを終えると、「会話カード」が開きます。`,mBtn('保護者ホームへ戻る')),
     gOp(6,'下のバーの「対話」で、話してみる','会話カードを開くと、お子様の感想から作った「きっかけの質問」が出ます。聞き方のコツと、声かけの言いかえも読めます。これを見ながら、お子様と話してみましょう。',mTab('💬','対話'),gGo('「対話」を開く','data-act="tab" data-v="talk"'))
   ]:[
     gOp(1,'ホームの青いカードの「始める」をタップ','ホームを開くと、「今日のおすすめ」のカードがあります。別のクエストは、カードを横にスワイプするか、下の「新着のクエスト」から選べます。',`<div class="rounded-lg bg-quest-700 text-white p-3"><p class="text-xs text-white/80">今日のおすすめ・約3分</p><p class="font-black text-sm">推しゲーの裏側</p><div class="mt-2">${mBtn('始める →').replace('bg-quest-600 text-white','bg-white text-quest-700')}</div></div>`,gGo('実際にクエストを始める','data-act="start" data-id="q1"')),
     gOp(2,'場面を読んで、選択肢を1つタップ','「あなたが運営メンバーなら？」のような場面が出ます。選択肢が3つ並ぶので、「自分ならこうする」に近いものを1つタップします。正解・不正解はありません。',mChoice(['プレイヤーを増やす案を出す','不具合の対応を先にする','チームで相談して決める'])),
     gOp(3,'解説を読んで、「次の場面へ」をタップ','選ぶと、その選び方が現場でどう活きるかの解説が出ます。読んだら進みます。場面は全部で3つです。',mBtn('次の場面へ →')),
-    gOp(4,'「結果を見る」で、出会った仕事を見る','最後の画面に、「この体験で出会った仕事」が出ます。仕事の名前をタップすると、一日の流れや意外な一面が読めます。気になったら ♡ をタップして保存できます。',mBtn('結果を見る')),
+    gOp(4,'「結果を見る」で、関わる仕事を見る','最後の画面に、「〇〇に関わる仕事」が出ます。仕事ごとに、体験での出番と意外な一面が読めます。くわしい一日の流れは、「発見」から仕事をタップして読めます。気になったら ♡ をタップして保存できます。',mBtn('結果を見る')),
     gOp(5,'下へスクロールして、振り返りを選ぶ','面白かったこと、確かめたいこと、「親に聞いてほしいこと」を、あてはまるものだけタップします（複数OK。選ばなくても進めます）。「親に聞いてほしいこと」は、共有がオンのときだけ保護者に届きます。',mChip(['新しい発見があった','もっと知りたい','仕事の一日を聞いてみて！'],[0,2])),
     gOp(6,'一番下の「ホームへ戻る」をタップ','ポイントが増えて、ホームに戻ります。クリアしたクエストは「記録」に、気になる仕事は「気になる」に残ります。',mBtn('ホームへ戻る'))
   ]).join(''));
   const tasks=card(`<h2 class="font-bold text-[16px] mb-1">やりたいこと別の操作</h2><p class="mb-1 text-xs text-slate-500">タップすると、手順が開きます。</p>`+(P?[
     gTask('お子様の感想を見たい',['下のバーの「ホーム」を開く','「お子様の一言」を見る。お子様が共有をオンにしていて、振り返りを書いたときだけ表示されます','表示がないときは、無理に聞き出さず、まず自分のクエストを進めてみましょう'],gGo('ホームへ','data-act="tab" data-v="home"')),
     gTask('話し方に迷っている',['下のバーの「対話」を開く','「聞き方のコツ」と「声かけの言いかえ」を読む','会話カードが開いていれば、きっかけの質問から話してみる'],gGo('対話を開く','data-act="tab" data-v="talk"')),
+    gTask('話した内容を残したい',['下のバーの「対話」を開く','いちばん下の「対話メモ」に気づいたことを書き、「メモを保存」をタップ','日付つきで残ります。「配偶者などに送る」で、LINEやメールに内容を渡せます','次に「対話」を開くと、いちばん上に前回のメモが出ます'],gGo('対話を開く','data-act="tab" data-v="talk"')),
     gTask('今どきの進路ルートを知りたい',['下のバーの「知る」を開く','気になる仕事の名前をタップして開く','「つながる進路」と「一日の流れ」を読む（内容は一例です）'],gGo('「知る」を開く','data-act="tab" data-v="know"')),
     gTask('お子様がまだクエストを終えていない',['先に、保護者のクエストを終えておく','お子様のホームに「保護者が〇〇をやってみました。一緒にやってみない？」と届く','お子様が終えると、会話カードが開く'])
   ]:[
-    gTask('仕事を探したい',['下のバーの「発見」をタップ','上の検索欄に、仕事名や好きなことを入力。または、「ゲーム」「SNS」などの分野ボタンで絞る','仕事の名前をタップすると、一日の流れ・大変なところ・意外な一面・進路が読める','気に入ったら「気になるに追加」をタップ'],gGo('発見を開く','data-act="tab" data-v="discover"')),
+    gTask('仕事を探したい',['下のバーの「発見」をタップ','上の検索欄に、仕事名や好きなことを入力。または、「ゲーム」「SNS」などの分野ボタンで絞る','仕事の名前をタップすると、一日の流れ・大変なところ・意外な一面・進路、そして「この仕事の見通し」（学び・なりやすさの目安など）が読める','気に入ったら「気になるに追加」をタップ'],gGo('発見を開く','data-act="tab" data-v="discover"')),
     gTask('保存した仕事を見直したい',['下のバーの「気になる」をタップ','♡ で保存した仕事とクエストが並ぶ','タップして、もう一度詳しく読める'],gGo('気になるを開く','data-act="tab" data-v="saved"')),
     gTask('普段と違う仕事に出会いたい',['ホームを少し下へスクロールし、「偶然の1本」のカードを探す','なぜこの仕事なのか、理由が書かれている。「詳しく見る」で内容を読む','気に入らなければ、「別の仕事にする」で次の1本が出る'],gGo('ホームへ','data-act="tab" data-v="home"')),
     gTask('最初の「好き」を答えたい',['ホーム上部の「好きなことを教えてください」をタップ','当てはまるものを3つまでタップ','「3つで決める」をタップ','クエストを進めたあと、下のバーの「マップ」で、「ずっと選んでいること」と「変わったこと」が見られる（自分だけに表示）'],gGo('マップを開く','data-act="tab" data-v="map"')),
@@ -311,12 +312,12 @@ const S = {
   role:'student', tab:{student:'home',parent:'home'},
   xp:120, scores:{analysis:35,creative:40,empathy:30,challenge:25,team:30},
   done:[], history:[], share:true, bannerOff:false, bellRead:false,
-  filter:'全て', q:'', saved:[], talked:{}, memo:'',
+  filter:'全て', q:'', saved:[], talked:{}, memo:'', memos:[],
   route:'まだ決めていない', likes:null, likesSkip:false, gu:0, resetAsk:false, lkDraft:[], values:[], pvalues:[], reflect:{}, lastQ:null, pdone:[], preflect:{}
 };
 /* ===== ブラウザ保存（この端末のブラウザだけ。アカウントなし） ===== */
 const SAVE_KEY='career-quest-proto-v2';
-const SAVE_FIELDS=['xp','scores','done','history','share','bannerOff','bellRead','saved','talked','memo','route','values','pvalues','reflect','pdone','preflect','likes','likesSkip','gOff','gu'];
+const SAVE_FIELDS=['xp','scores','done','history','share','bannerOff','bellRead','saved','talked','memo','memos','route','values','pvalues','reflect','pdone','preflect','likes','likesSkip','gOff','gu'];
 function loadSaved(){try{
   const raw=localStorage.getItem(SAVE_KEY); if(!raw) return;
   const d=JSON.parse(raw); if(!d||typeof d!=='object') return;
@@ -334,7 +335,8 @@ function loadSaved(){try{
   set('likes',arrOf(d.likes,x=>LIKES.some(l=>l.id===x)));
   if(Array.isArray(S.likes)&&!S.likes.length)S.likes=null;
   set('route',ROUTES.includes(d.route)?d.route:null);
-  set('memo',str(d.memo));
+  set('memo',str(d.memo).slice(0,500));
+  if(Array.isArray(d.memos))S.memos=d.memos.filter(m=>m&&typeof m.t==='string'&&m.t.trim()&&typeof m.d==='string').slice(-50).map(m=>({d:m.d.slice(0,10),t:m.t.slice(0,500)}));
   ['share','bannerOff','bellRead','likesSkip','gOff'].forEach(k=>{if(typeof d[k]==='boolean')S[k]=d[k]});
   set('gu',num(d.gu,0,9999));
   if(Array.isArray(d.history))S.history=d.history.filter(h=>h&&typeof h.quest==='string'&&typeof h.text==='string').slice(-200)
@@ -342,7 +344,7 @@ function loadSaved(){try{
   if(d.talked&&typeof d.talked==='object'){const t={};Object.keys(d.talked).slice(0,100).forEach(k=>{if(d.talked[k]===true)t[k]=true});S.talked=t}
   [['reflect',S.reflect],['preflect',S.preflect]].forEach(([k])=>{const src=d[k];if(!src||typeof src!=='object')return;const o={};
     Object.keys(src).filter(id=>QUESTS.some(q=>q.id===id)).slice(0,50).forEach(id=>{const r=src[id]||{},n={why:[],next:[],ask:[]};
-      ['why','next','ask','tell'].forEach(g=>{if(Array.isArray(r[g]))n[g]=r[g].filter(v=>typeof v==='string'&&v.length<200).slice(0,20)});o[id]=n});
+      ['why','next','ask','tell'].forEach(g=>{if(Array.isArray(r[g]))n[g]=r[g].filter(v=>typeof v==='string'&&v.length<200).slice(0,20)});n.other=str(r.other).slice(0,60);o[id]=n});
     S[k]=o});
 }catch(e){try{localStorage.removeItem(SAVE_KEY)}catch(_){}}}
 function persist(){try{const o={};SAVE_FIELDS.forEach(k=>o[k]=S[k]);localStorage.setItem(SAVE_KEY,JSON.stringify(o))}catch(e){}}
@@ -557,8 +559,8 @@ function talkCards(){
   return ids.map(id=>{
     const q=QUESTS.find(x=>x.id===id), c=S.reflect[id]||{why:[],next:[]}, p=S.preflect[id]||{why:[],ask:[]};
     const col=(t,lines)=>`<div class="rounded-xl bg-slate-50 p-3"><p class="text-xs font-bold text-slate-500">${t}</p>${lines.length?lines.map(l=>`<p class="mt-1 text-xs leading-relaxed">・${l}</p>`).join(''):'<p class="mt-1 text-xs text-slate-500">（まだありません）</p>'}</div>`;
-    const kid=showKid?[...(c.tell||[]).map(t=>'親に：'+t),...c.why,...(c.next||[]).map(n=>'確かめたい：'+NEXTL('next',n))]:[];
-    return card(h2('💬 会話カード')+`<p class="text-sm font-bold">${q.emoji} ${q.title}</p><p class="text-xs text-emerald-600 font-bold mt-0.5">親子で同じクエストを終えました</p><div class="mt-3 grid grid-cols-2 gap-2">${col('高校生',kid)}${col('保護者',[...p.why,...(p.ask||[]).map(a=>'聞いてみたい：'+a)])}</div>${showKid?'':'<p class="mt-2 text-xs text-slate-500">高校生が共有をオフにしているため、高校生の感想は表示されません。</p>'}<p class="mt-3 text-sm rounded-xl bg-quest-50 px-3 py-2"><b>話してみよう：</b>「このクエスト、どこが面白かった？」から。答えは評価せず、まず聞くだけでOK。</p>`);
+    const kid=showKid?[...(c.tell||[]).map(t=>'親に：'+esc(t)),...c.why,...(c.next||[]).map(n=>'確かめたい：'+NEXTL('next',n)),...(c.other?['その他：'+esc(c.other)]:[])]:[];
+    return card(h2('💬 会話カード')+`<p class="text-sm font-bold">${q.emoji} ${q.title}</p><p class="text-xs text-emerald-600 font-bold mt-0.5">親子で同じクエストを終えました</p><div class="mt-3 grid grid-cols-2 gap-2">${col('高校生',kid)}${col('保護者',[...p.why,...(p.ask||[]).map(a=>'聞いてみたい：'+a),...(p.other?['その他：'+esc(p.other)]:[])])}</div>${showKid?'':'<p class="mt-2 text-xs text-slate-500">高校生が共有をオフにしているため、高校生の感想は表示されません。</p>'}<p class="mt-3 text-sm rounded-xl bg-quest-50 px-3 py-2"><b>話してみよう：</b>「このクエスト、どこが面白かった？」から。答えは評価せず、まず聞くだけでOK。</p>`);
   }).join('');
 }
 function studentHome(){
@@ -640,7 +642,7 @@ function studentMap(){
     ${card(h2('🧭 進路のイメージ')+`<div class="flex gap-2 flex-wrap">${ROUTES.map(r=>`<button data-act="route" data-v="${r}" class="px-4 py-1.5 rounded-full text-sm font-bold border ${S.route===r?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">${r}</button>`).join('')}</div><p class="mt-3 text-xs text-slate-600 leading-relaxed">💡 ${tip}</p>`)}
     ${card(h2('💎 大切にしたい条件')+`<p class="text-xs text-slate-500 -mt-1 mb-2">3つまで選べます（共有オンなら保護者にも届きます）</p><div class="flex gap-2 flex-wrap">${VALUES.map(v=>`<button data-act="val" data-v="${v}" class="px-3 py-1.5 rounded-full text-sm font-bold border ${S.values.includes(v)?'bg-pink-400 text-white border-pink-400':'bg-white text-slate-600 border-slate-200'}">${v}</button>`).join('')}</div>`)}
     ${card(h2('✨ いま見えている強み')+t2.map(k=>`<div class="flex gap-3 py-2"><span class="text-2xl">${JOBS[k].icon}</span><div><p class="font-bold text-sm">${L(k)}</p><p class="text-xs text-slate-500">${DESC[k]}</p><p class="text-xs mt-1 text-quest-700 font-medium">気になる仕事：${JOBS[k].job}</p></div></div>`).join(''))}
-    ${Object.keys(S.reflect).length?card(h2('🗒️ 振り返りカード')+Object.entries(S.reflect).map(([id,R])=>{const q=QUESTS.find(x=>x.id===id);return `<div class="rounded-xl bg-slate-50 px-3 py-2 mb-2 text-sm"><p class="text-xs text-slate-500">${q.emoji} ${q.title}</p>${R.why.length?`<p class="mt-1">気になった理由：${R.why.join('／')}</p>`:''}${R.next.length?`<p class="mt-1">確かめたいこと：${R.next.map(n=>NEXTL('next',n)).join('／')}</p>`:''}${!R.why.length&&!R.next.length?'<p class="mt-1 text-slate-500">まだ記入していません</p>':''}</div>`}).join('')):''}
+    ${Object.keys(S.reflect).length?card(h2('🗒️ 振り返りカード')+Object.entries(S.reflect).map(([id,R])=>{const q=QUESTS.find(x=>x.id===id);return `<div class="rounded-xl bg-slate-50 px-3 py-2 mb-2 text-sm"><p class="text-xs text-slate-500">${q.emoji} ${q.title}</p>${R.why.length?`<p class="mt-1">気になった理由：${R.why.join('／')}</p>`:''}${R.next.length?`<p class="mt-1">確かめたいこと：${R.next.map(n=>NEXTL('next',n)).join('／')}</p>`:''}${R.other?`<p class="mt-1">その他：${esc(R.other)}</p>`:''}${!R.why.length&&!R.next.length&&!R.other?'<p class="mt-1 text-slate-500">まだ記入していません</p>':''}</div>`}).join('')):''}
     ${card(h2('📝 選択の記録')+(S.history.length?`<ul class="space-y-2">${S.history.slice().reverse().slice(0,8).map(x=>`<li class="text-sm rounded-xl bg-slate-50 px-3 py-2"><span class="text-xs text-slate-500 block">${x.quest}</span>${x.text}</li>`).join('')}</ul>`:`<p class="text-sm text-slate-500">クエストに挑戦すると、選んだ行動がここに残ります。</p>`))}
     <p class="text-xs text-slate-500 text-center">※ 診断ではなく、あなたの選択から見えた「今の傾向」です。変わってもOK。</p>
   </div>`;
@@ -680,6 +682,14 @@ function compareCard(){
     <div class="grid grid-cols-2 gap-2">${col('お子様',mine)}${col('あなた',p)}</div>
     ${mine.length&&p.length?`<p class="mt-3 text-sm rounded-xl bg-quest-50 px-3 py-2">${both.length?`<b>重なり：</b>${both.join('・')}。まずここから話してみましょう。`:'違いがあるのは自然なこと。「どうしてそれが大切？」と先に聞いてみましょう。'}</p>`:''}`);
 }
+function memoCard(){
+  const L=S.memos.map((m,i)=>[m,i]).reverse();
+  return card(h2('📝 対話メモ')+`<label for="memo" class="sr-only">対話メモ</label><textarea id="memo" rows="3" maxlength="500" placeholder="話してみて気づいたことを、自由にメモ" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">${esc(S.memo)}</textarea>
+    <button data-act="memoAdd" class="mt-2 w-full py-2.5 rounded-xl bg-quest-600 text-white text-sm font-bold">メモを保存</button>
+    <p class="mt-1 text-xs text-slate-500">このメモはお子様には表示されません。保存すると、日付つきで残ります。</p>
+    ${L.length?`<div class="mt-3 space-y-2">${L.slice(0,5).map(([m,i])=>`<div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-xs font-bold text-slate-600">${esc(m.d)}</p><p class="mt-1 text-sm leading-relaxed whitespace-pre-wrap break-words">${esc(m.t)}</p><div class="mt-2 flex gap-2"><button data-act="memoShare" data-i="${i}" class="rounded-full bg-white border border-quest-600 text-quest-700 text-xs font-bold px-3 py-1.5">配偶者などに送る</button><button data-act="memoDel" data-i="${i}" class="rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-1.5">削除</button></div></div>`).join('')}${L.length>5?`<p class="text-xs text-slate-500">新しい5件を表示しています（全${L.length}件）。</p>`:''}</div><p class="mt-2 text-xs text-slate-500">送る前に、内容を確認してください。</p>`:''}`);
+}
+const lastMemo=()=>{const m=S.memos[S.memos.length-1];return m?card(`<p class="text-xs font-bold text-quest-700">前回のメモ（${esc(m.d)}）</p><p class="mt-1 text-sm leading-relaxed whitespace-pre-wrap break-words">${esc(m.t.length>90?m.t.slice(0,90)+'…':m.t)}</p><p class="mt-1 text-xs text-slate-500">この続きから話してみましょう。</p>`):''};
 function parentTalk(){
   const why=S.share?[...new Set(Object.values(S.reflect).flatMap(r=>r.why))]:[];
   const qs=['今日のクエストで、一番面白かったのはどこ？','その仕事で「もっと知りたい」と思ったことはある？'];
@@ -689,13 +699,14 @@ function parentTalk(){
   const ng=[['「とりあえず大学に行っておきなさい」','「行きたい理由と、行った先でやってみたいことを聞かせて？」'],['「石の上にも三年だよ」','「今のしんどさは、何が原因だと思う？」'],['「安定した会社が一番」','「どんな働き方だと、毎日が楽しそう？」']];
   return `<div class="p-4 space-y-4">
     <div class="px-1 pt-1"><h1 class="text-xl font-black text-quest-900">親子で話す</h1><p class="mt-1 text-xs leading-relaxed text-slate-500">評価せずに、まず聞く。そのためのきっかけと言い方を用意しました。</p></div>
+    ${lastMemo()}
     ${talkCards()}
     ${!S.share?locked():card(h2('💬 きっかけ質問')+qs.map((q,i)=>`<button data-act="talked" data-i="${i}" class="w-full flex items-start gap-3 text-left py-2.5 ${i?'border-t border-slate-100':''}"><span class="mt-0.5 grid place-items-center w-6 h-6 rounded-full border-2 shrink-0 text-xs ${S.talked[i]?'bg-mint-500 border-mint-500 text-white':'border-slate-300 text-transparent'}">✓</span><span class="text-sm ${S.talked[i]?'text-slate-500 line-through':''}">${q}</span></button>`).join(''))}
     ${card(h2('👂 聞き方のコツ')+`<ol class="text-sm space-y-2 list-decimal pl-5"><li><b>先に、本人の考えを聞く</b>（自分の意見は後で）</li><li>答えが短くても、評価せずに受けとめる</li><li>結論を急がず、「次に確かめたいこと」を一緒に決める</li></ol>`)}
     ${S.share?compareCard():''}
     ${S.share?card(h2('📋 学校・企業に聞いてみる質問')+(()=>{const ids=[...new Set(Object.values(S.reflect).flatMap(r=>r.next))];const list=ids.length?NEXT.filter(n=>ids.includes(n[0])):NEXT.slice(0,3);return `<ul class="space-y-2">${list.map(n=>`<li class="text-sm rounded-xl bg-slate-50 px-3 py-2">${n[2]}</li>`).join('')}</ul><p class="mt-2 text-xs text-slate-500">${ids.length?'お子様が「確かめたい」と選んだ項目から作りました。':'お子様の振り返りが届くと、内容に合わせて変わります。'}</p>`})()):''}
     ${card(h2('🔁 声かけの言いかえ')+`<div class="space-y-3">${ng.map(([a,b])=>`<div class="text-sm"><p class="rounded-xl bg-slate-100 text-slate-500 px-3 py-2">${a}</p><p class="mt-1.5 rounded-xl bg-quest-50 text-quest-900 px-3 py-2 font-medium">→ ${b}</p></div>`).join('')}</div>`)}
-    ${card(h2('📝 対話メモ')+`<textarea id="memo" rows="3" placeholder="話してみて気づいたことを、自由にメモ" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">${esc(S.memo)}</textarea><p class="mt-1 text-xs text-slate-500">このメモはお子様には表示されません。</p>`)}
+    ${memoCard()}
   </div>`;
 }
 
@@ -707,11 +718,40 @@ function bellSheet(){
   S.bellRead=true; $('#bellDot').classList.add('hidden');
   openSheet(sheetHead('🔔 お知らせ')+`<div class="overflow-y-auto px-5 pb-8 divide-y divide-slate-100">${NEWS.map(n=>`<div class="py-4"><p class="text-xs text-slate-500 flex items-center gap-2"><span class="font-display">${n.d}</span><span class="px-2 py-0.5 rounded-full ${n.tag==='NEW'?'bg-pink-400 text-white':'bg-quest-50 text-quest-700'} font-bold">${n.tag}</span></p><p class="mt-1.5 text-sm font-medium leading-relaxed">${n.t}</p></div>`).join('')}</div>`);
 }
+const KARTE={
+j01:{occ:'ゲームクリエーター',id:330,n:309100,w:583.3,age:41.7,good:'自分の考えた仕組みで、遊ぶ人が夢中になる瞬間を見られること。',hard:'自信のあった案が、遊んでもらうと響かず、作り直しになること。',next:'プランナー → リードプランナー → プロデューサー。新規事業や運営の責任者に進む人もいます。'},
+j04:{occ:'ゲームクリエーター',id:330,n:309100,w:583.3,age:41.7,near:1,good:'ゲームの世界の空気を、音でつくれること。',hard:'修正の依頼が重なり、短い期間で何度もつくり直すこと。',next:'サウンドクリエイター → 音全体の責任者（サウンドディレクター）。作曲家として独立する道もあります。'},
+j17:{occ:'食品技術者',id:288,n:51140,w:611.9,age:43.9,near:1,good:'お客さまが「おいしい」と手に取ってくれること。',hard:'試作を重ねても、原材料の価格や工場の都合で、形にできないこと。',next:'商品開発 → 開発リーダー → ブランドの責任者。品質保証や海外展開の担当に進む人もいます。'},
+j18:{occ:'マーケティング・リサーチャー',id:456,n:3737860,w:736.8,age:43,good:'調べた結果が、商品や広告の判断に使われること。',hard:'データだけでは答えが出ないとき、仮説を立て直すこと。',next:'リサーチャー → マーケティング企画 → 商品やブランドの責任者。'},
+j22:{good:'商品が棚に並んだとき、自分がつないだ流れが実ったと感じること。',hard:'天候や欠品など、予想外の変化に、急いで調整すること。',next:'サプライチェーン担当 → 調達・物流の責任者 → 経営企画。'}};
+const reach=n=>n>=1e6?'広い':n>=1e5?'標準':'狭い';
+const manN=n=>n>=1e4?'約'+Math.round(n/1e4)+'万人':n.toLocaleString()+'人';
+function outlook(j){
+  const k=KARTE[j.id];
+  const lk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-xs font-bold text-quest-700 underline">${t}</a>`;
+  const blk=(t,b)=>`<div class="rounded-xl bg-white border border-slate-200 p-3"><p class="text-xs font-bold text-quest-700">${t}</p>${b}</div>`;
+  let h=`<p class="pt-1 text-sm font-black text-quest-900">この仕事の見通し</p>`;
+  h+=blk('🎓 学び・進み方',`<p class="mt-1 text-sm">${lens(j)}。</p><p class="mt-2 text-xs text-slate-600 leading-relaxed">入試の難しさ（偏差値）は、模試会社などのポータルで確認できます。偏差値は、模試・年度・学部によって変わります。</p><div class="flex flex-wrap gap-x-4">${lk('https://www.best-shingaku.net/special/pa402daigaku_list.php','大学の偏差値を見る（ベネッセ 進研模試）')}${lk('https://www.keinet.ne.jp/','河合塾 Kei-Net で見る')}</div>`);
+  if(k&&k.n){
+    h+=blk('📊 なりやすさの目安',`<p class="mt-1 text-sm"><span class="rounded-full bg-quest-600 text-white text-xs font-bold px-2.5 py-0.5">入口の広さ：${reach(k.n)}</span></p>
+      <p class="mt-2 text-sm leading-relaxed">就業者数 ${manN(k.n)}（令和2年 国勢調査）／平均年収 ${k.w}万円・平均年齢 ${k.age}歳（令和7年 賃金構造基本統計調査）</p>
+      <p class="mt-2 text-xs text-slate-600 leading-relaxed">${k.near?`この仕事に近い職業「${k.occ}」のデータです。`:`職業「${k.occ}」のデータです。`}国勢調査の職業分類（近い仕事を含むまとまり）の人数で、この仕事だけの人数ではありません。「狭い」は「難しい」という意味ではなく、同じ分類の人数が少ないということです。目安：10万人未満は狭い、10万人以上100万人未満は標準、100万人以上は広い。</p>
+      <p class="mt-1 text-xs text-slate-500 leading-relaxed">出典：${lk('https://shigoto.mhlw.go.jp/User/Occupation/Detail/'+k.id,'厚生労働省 職業情報提供サイト(job tag)「'+k.occ+'」')}より2026年11月30日に取得し、加工して作成。</p>`);
+  } else if(k){
+    h+=blk('📊 なりやすさの目安',`<p class="mt-1 text-xs text-slate-600 leading-relaxed">この仕事に当たる職業データが、職業情報提供サイト(job tag)で見つからなかったため、数字は表示していません。</p>`);
+  }
+  if(k){
+    h+=blk('💬 現場の声（サンプル）',`<p class="mt-1 text-xs font-bold text-emerald-700">やりがい</p><p class="text-sm leading-relaxed">${k.good}</p><p class="mt-2 text-xs font-bold text-slate-600">しんどいこと</p><p class="text-sm leading-relaxed">${k.hard}</p><p class="mt-2 text-xs text-slate-500">サンプルの文章です。実際の働く人へのインタビューではありません。</p>`);
+    h+=blk('🧭 その先のキャリア（一例）',`<p class="mt-1 text-sm leading-relaxed">${k.next}</p>`);
+  }
+  return h;
+}
 function jobSheet(k){
   const j=J(k);
   openSheet(sheetHead(j.icon+' '+j.job)+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
     <p class="text-sm text-slate-600 leading-relaxed">${j.real}</p>
     ${[['🕘 仕事の一日の流れ',j.day],['💡 意外な一面',j.surprise],['😮‍💨 大変なところ',j.hard],['📚 学校の勉強とのつながり',j.study],['🎓 つながる進路（一例）',j.path]].map(([a,b])=>`<div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-xs font-bold text-quest-700">${a}</p><p class="mt-1 text-sm">${b}</p></div>`).join('')}
+    ${outlook(j)}
     <div class="rounded-xl bg-spark-400/20 border border-spark-400/50 p-3 text-xs leading-relaxed"><b>求人票や説明だけでは分からないこと</b>：勤務時間・休日・職場の雰囲気・教育体制は、学校の先生や企業に質問して確かめましょう。</div>
     <button data-act="save" data-k="j:${k}" data-keep="1" class="w-full py-3 rounded-xl ${isSaved('j:'+k)?'bg-slate-100 text-slate-600':'bg-quest-600 text-white'} font-bold">${isSaved('j:'+k)?'♥ 気になるに追加済み':'♡ 気になるに追加'}</button>
     <p class="text-xs text-slate-500">※ 仕事の一例です。実際の内容は会社や職場によって異なります。</p></div>`);
@@ -721,6 +761,16 @@ function playQuest(id){ P={q:QUESTS.find(q=>q.id===id),step:0,phase:'q',pick:nul
 const NEXTL=(g,v)=>g==='next'?NEXT.find(n=>n[0]===v)[1]:v;
 const PWHY=['知らなかった仕事の一面があった','自分の時代と違うと感じた','子どもの立場で考えてみた','仕事が少し身近になった','難しかった'];
 const PASK=['どこが一番面白かった？','どうしてその選択にしたの？','この仕事で気になったことは？'];
+const QROLE={q1:{j01:['シーン1・2','どんな案でユーザーを楽しませるかを考える'],j02:['シーン1','プレイデータから、やめてしまう理由を探す'],j05:['シーン1・3','ファンの声を聞き、運営チームにつなぐ']},
+q2:{j11:['シーン1','利用データから、使われない場所を見つける'],j12:['シーン2','不安なユーザーの気持ちを聞き、寄り添う'],j13:['シーン2','状況を整理し、外へ伝える言葉を決める']},
+q3:{j17:['シーン1','高校生に好まれる味や形を考え、試作する'],j18:['シーン3','売れなかった理由を、お客さまの声とデータで探る'],j22:['シーン2','限られた時間で、材料と製造と配送をつなぐ']},
+q4:{j24:['シーン1・2','製品を調べ、基準に合っているかを判断する'],j25:['シーン3','出荷の時間と品質を見ながら、作る順番を決める'],j30:['シーン2','現場の人と状況を確かめ、ラインを動かす']}};
+const lens=j=>{const sci=/数学|理科|情報|工業/.test(j.study),lit=/国語|公民|社会|英語/.test(j.study),art=/美術|音楽/.test(j.study);
+  const base=sci&&lit?'文系・理系どちらからも目指せます':sci?'理系の学びが活きる仕事です':lit?'文系の学びが活きる仕事です':'芸術・デザイン系の学びが活きる仕事です';
+  return base+(art&&(sci||lit)?'（芸術・デザイン系の学びも）':'');};
+const nearJob=q=>{const h=(S.history||[]).filter(x=>x.quest===q.title).slice(-q.steps.length);if(!h.length)return null;const c={};h.forEach(x=>(x.ax||[]).forEach(a=>c[a]=(c[a]||0)+1));
+  const t=Object.entries(c).sort((a,b)=>b[1]-a[1]);if(!t.length||(t[1]&&t[1][1]===t[0][1]))return null;
+  const m=q.jobs.filter(k=>J(k).ax===t[0][0]);return m.length===1?m[0]:null;};
 const PATHS=[['🎓','大学','学部名がそのまま職業になるとは限らず、学びの幅が広い。入試の種類も増えている。'],['🛠️','専門学校','特定の仕事に向けた実践的な学び。分野ごとに内容や期間が異なる。'],['🏭','高卒就職','学校を通じた求人が中心。入社後に資格や技術を身につける道もある。'],['🧭','その他','短大・高専・通信制・留学など、選べる道は幅広い。']];
 function renderPlayer(){
   const prev=document.querySelector('#sheetBody .overflow-y-auto'); const keep=prev?prev.scrollTop:0;
@@ -743,8 +793,9 @@ function renderPlayer(){
     const chip=(g,v,on)=>`<button data-act="rtag" data-g="${g}" data-v="${v}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${on?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">${on?'✓ ':''}${NEXTL(g,v)}</button>`;
     const mate=isP?(S.done.includes(q.id)?'お子様も終えています。親子の会話カードが開きました！':'お子様が同じクエストを終えると、会話カードが開きます。'):(S.pdone.includes(q.id)?'保護者も終えています。親子の会話カードが開きました！':'保護者が同じクエストを終えると、会話カードが開きます。');
     body=`<div class="animate-pop text-center"><span class="mx-auto grid place-items-center w-16 h-16 rounded-full bg-quest-50 border border-quest-100 text-quest-700 text-4xl">🏆</span><p class="mt-3 text-sm font-bold text-quest-600">クエスト達成！${isP?'':' +30ボーナスポイント'}</p>
-    <h3 class="mt-1 text-xl font-black">この体験で出会った仕事</h3>
-    <div class="mt-3 text-left space-y-2">${jobs.map(k=>`<div class="flex gap-3 rounded-xl bg-white border border-slate-200 p-3 text-sm"><span class="shrink-0 grid place-items-center w-10 h-10 rounded-lg bg-quest-50 text-quest-700 text-xl">${J(k).icon}</span><div class="min-w-0"><b>${J(k).job}</b><p class="text-xs text-slate-600 mt-1 leading-relaxed"><span class="font-bold text-spark-500">こんな一面も：</span>${J(k).surprise}</p></div></div>`).join('')}</div>
+    <h3 class="mt-1 text-xl font-black">「${q.title}」に関わる仕事</h3>
+    <p class="mt-1 text-xs text-slate-600 leading-relaxed">1つの商品やサービスは、いろいろな仕事の人がチームでつくっています。</p>
+    <div class="mt-3 text-left space-y-2">${(()=>{const nj=isP?null:nearJob(q);return jobs.map(k=>{const j=J(k),r=(QROLE[q.id]||{})[k];return `<div class="rounded-xl bg-white border ${k===nj?'border-quest-500':'border-slate-200'} p-3 text-sm"><div class="flex gap-3"><span class="shrink-0 grid place-items-center w-10 h-10 rounded-lg bg-quest-50 text-quest-700 text-xl">${j.icon}</span><div class="min-w-0"><b>${j.job}</b>${k===nj?'<p class="mt-1"><span class="inline-block rounded-full bg-quest-600 text-white text-xs font-bold px-2.5 py-0.5">あなたの選んだ行動に近い仕事</span></p>':''}${r?`<p class="text-xs text-slate-700 mt-1 leading-relaxed"><span class="font-bold text-quest-700">この体験での出番（${r[0]}）：</span>${r[1]}</p>`:''}</div></div><p class="text-xs text-slate-600 mt-2 leading-relaxed"><span class="font-bold text-spark-500">意外な一面：</span>${j.surprise}</p><p class="mt-1.5 text-xs font-bold text-quest-700">📚 ${lens(j)}</p></div>`}).join('')})()}</div>
     <div class="mt-4 text-left rounded-2xl border border-quest-100 bg-quest-50/50 p-4">
       <p class="text-sm font-black">📝 振り返り${isP?'':'（共有オンのとき、保護者に届きます）'}</p>
       <p class="mt-3 text-xs font-bold text-slate-600">${isP?'やってみて、どう感じた？（いくつでもOK）':'やってみて、どうだった？（いくつでもOK）'}</p>
@@ -753,6 +804,10 @@ function renderPlayer(){
       <div class="mt-1.5 flex flex-wrap gap-2">${isP?PASK.map(a=>chip('ask',a,(R.ask||[]).includes(a))).join(''):NEXT.map(n=>chip('next',n[0],R.next.includes(n[0]))).join('')}</div>
       ${isP?'':`<p class="mt-3 text-xs font-bold text-slate-600">親に聞いてほしいこと・話したいこと</p>
       <div class="mt-1.5 flex flex-wrap gap-2">${TELL.map(t=>chip('tell',t,(R.tell||[]).includes(t))).join('')}</div>`}
+      <label for="rother" class="mt-3 block text-xs font-bold text-slate-600">その他（選択肢にないことを、自由に）</label>
+      <input id="rother" type="text" maxlength="60" value="${esc(R.other||'')}" placeholder="たとえば：思ったことを一言で" class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">
+      <p class="mt-1 text-xs text-slate-500">名前・学校名など、個人が分かることは書かないでください（60字まで）。</p>
+      <label class="mt-2 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" disabled class="mt-0.5 h-4 w-4 shrink-0"><span>サービス改善のため、匿名で送る（現在は準備中のため、送信されません）</span></label>
       <p class="mt-3 text-xs text-slate-500">答えは変わってもOK。まだ決まっていなくて大丈夫です。</p></div>
     ${q.note?`<p class="mt-3 text-xs text-slate-500">${q.note}</p>`:''}
     <p class="mt-3 text-xs font-bold text-quest-700 bg-quest-50 rounded-xl px-3 py-2 text-left">💬 ${mate}</p>
@@ -810,6 +865,9 @@ document.addEventListener('click',e=>{
   else if(a==='route'){S.route=d.v;const st=$('#main').scrollTop;render();$('#main').scrollTop=st;}
   else if(a==='val'){const key=S.role==='parent'?'pvalues':'values';const A=S[key];if(A.includes(d.v))S[key]=A.filter(x=>x!==d.v);else if(A.length<3)S[key]=[...A,d.v];else toast('選べるのは3つまでです');const st=$('#main').scrollTop;render();$('#main').scrollTop=st;}
   else if(a==='rtag'){const store=P.role==='parent'?S.preflect:S.reflect;const R=store[P.q.id]||(store[P.q.id]={why:[],next:[],ask:[]});const A=R[d.g]||(R[d.g]=[]);R[d.g]=A.includes(d.v)?A.filter(x=>x!==d.v):[...A,d.v];P.keep=true;renderPlayer();}
+  else if(a==='memoAdd'){const t=(S.memo||'').trim();if(!t){toast('メモを書いてから、保存してください');return;}const n=new Date();S.memos.push({d:(n.getMonth()+1)+'/'+n.getDate(),t:t.slice(0,500)});S.memos=S.memos.slice(-50);S.memo='';render();toast('メモを保存しました');}
+  else if(a==='memoDel'){const i=+d.i;if(S.memos[i]){S.memos.splice(i,1);render();toast('メモを削除しました');}}
+  else if(a==='memoShare'){const m=S.memos[+d.i];if(!m)return;const t='対話メモ（'+m.d+'）\n'+m.t;if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました。LINEやメールに貼り付けて送れます');}}
   else if(a==='shareRes'){const jb=P.q.jobs[0];const t=`「${P.q.title}」で、${J(jb).job}の仕事を知った！ #キャリアクエスト`;try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました：'+t);}
   else if(a==='choose'){
     const c=P.q.steps[P.step].c[+d.i];
@@ -824,7 +882,7 @@ document.addEventListener('click',e=>{
   }
   else if(a==='finish'){const pr=P&&P.role==='parent',id=P&&P.q.id;closeSheet();const both=S.done.includes(id)&&S.pdone.includes(id);if(pr){S.tab.parent='home';render();toast(both?'親子の会話カードが開きました！':'お子様に「一緒にやってみない？」と届きました');}else{S.tab.student='home';render();toast(both?'親子の会話カードが開きました！':'保護者に「一緒にやってみない？」と届きました');}}
 });
-document.addEventListener('input',e=>{ if(e.target.id==='memo') S.memo=e.target.value; if(e.target.id==='q'){S.q=e.target.value;$('#qres').innerHTML=results();} });
+document.addEventListener('input',e=>{ if(e.target.id==='rother'&&P){const st=P.role==='parent'?S.preflect:S.reflect;const R=st[P.q.id]||(st[P.q.id]={why:[],next:[],ask:[]});R.other=e.target.value.slice(0,60);persist();} if(e.target.id==='memo') S.memo=e.target.value; if(e.target.id==='q'){S.q=e.target.value;$('#qres').innerHTML=results();} });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
 loadSaved();
 render();
