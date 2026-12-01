@@ -269,7 +269,7 @@ function guideView(){
   const tasks=card(`<h2 class="font-bold text-[16px] mb-1">やりたいこと別の操作</h2><p class="mb-1 text-xs text-slate-500">タップすると、手順が開きます。</p>`+(P?[
     gTask('お子様の感想を見たい',['下のバーの「ホーム」を開く','「お子様の一言」を見る。お子様が共有をオンにしていて、振り返りを書いたときだけ表示されます','表示がないときは、無理に聞き出さず、まず自分のクエストを進めてみましょう'],gGo('ホームへ','data-act="tab" data-v="home"')),
     gTask('話し方に迷っている',['下のバーの「対話」を開く','「聞き方のコツ」と「声かけの言いかえ」を読む','会話カードが開いていれば、きっかけの質問から話してみる'],gGo('対話を開く','data-act="tab" data-v="talk"')),
-    gTask('話した内容を残したい',['下のバーの「対話」を開く','いちばん下の「対話メモ」に気づいたことを書き、「メモを保存」をタップ','日付つきで残ります。「配偶者などに送る」で、LINEやメールに内容を渡せます','次に「対話」を開くと、いちばん上に前回のメモが出ます'],gGo('対話を開く','data-act="tab" data-v="talk"')),
+    gTask('話した内容を残したい',['下のバーの「対話」を開く','いちばん下の「対話メモ」に気づいたことを書き、「メモを保存」をタップ','日付つきで残ります。「配偶者などに送る」で、LINEやメールに内容を渡せます。パートナーと共有したいときは、同じ画面の「パートナーを招待する」で招待コードをつくり、相手に送ります。相手が「招待コードを受け取った方」の欄にコードを入れて「参加する」を押すと、同じメモを2人で見られます','次に「対話」を開くと、いちばん上に前回のメモが出ます'],gGo('対話を開く','data-act="tab" data-v="talk"')),
     gTask('今どきの進路ルートを知りたい',['下のバーの「知る」を開く','気になる仕事の名前をタップして開く','「つながる進路」と「一日の流れ」を読む（内容は一例です）'],gGo('「知る」を開く','data-act="tab" data-v="know"')),
     gTask('お子様がまだクエストを終えていない',['先に、保護者のクエストを終えておく','お子様のホームに「保護者が〇〇をやってみました。一緒にやってみない？」と届く','お子様が終えると、会話カードが開く'])
   ]:[
@@ -312,12 +312,12 @@ const S = {
   role:'student', tab:{student:'home',parent:'home'},
   xp:120, scores:{analysis:35,creative:40,empathy:30,challenge:25,team:30},
   done:[], history:[], share:true, bannerOff:false, bellRead:false,
-  filter:'全て', q:'', saved:[], talked:{}, memo:'', memos:[],
+  filter:'全て', q:'', saved:[], talked:{}, memo:'', memos:[], partner:{st:'none',code:''},
   route:'まだ決めていない', likes:null, likesSkip:false, gu:0, resetAsk:false, lkDraft:[], values:[], pvalues:[], reflect:{}, lastQ:null, pdone:[], preflect:{}
 };
 /* ===== ブラウザ保存（この端末のブラウザだけ。アカウントなし） ===== */
 const SAVE_KEY='career-quest-proto-v2';
-const SAVE_FIELDS=['xp','scores','done','history','share','bannerOff','bellRead','saved','talked','memo','memos','route','values','pvalues','reflect','pdone','preflect','likes','likesSkip','gOff','gu'];
+const SAVE_FIELDS=['xp','scores','done','history','share','bannerOff','bellRead','saved','talked','memo','memos','partner','route','values','pvalues','reflect','pdone','preflect','likes','likesSkip','gOff','gu'];
 function loadSaved(){try{
   const raw=localStorage.getItem(SAVE_KEY); if(!raw) return;
   const d=JSON.parse(raw); if(!d||typeof d!=='object') return;
@@ -336,7 +336,8 @@ function loadSaved(){try{
   if(Array.isArray(S.likes)&&!S.likes.length)S.likes=null;
   set('route',ROUTES.includes(d.route)?d.route:null);
   set('memo',str(d.memo).slice(0,500));
-  if(Array.isArray(d.memos))S.memos=d.memos.filter(m=>m&&typeof m.t==='string'&&m.t.trim()&&typeof m.d==='string').slice(-50).map(m=>({d:m.d.slice(0,10),t:m.t.slice(0,500)}));
+  if(Array.isArray(d.memos))S.memos=d.memos.filter(m=>m&&typeof m.t==='string'&&m.t.trim()&&typeof m.d==='string').slice(-50).map(m=>({d:m.d.slice(0,10),t:m.t.slice(0,500),by:m.by==='partner'?'partner':'me'}));
+  if(d.partner&&['none','invited','joined'].includes(d.partner.st)&&/^[A-Z0-9]{0,6}$/.test(String(d.partner.code||'')))S.partner={st:d.partner.st,code:String(d.partner.code||'')};
   ['share','bannerOff','bellRead','likesSkip','gOff'].forEach(k=>{if(typeof d[k]==='boolean')S[k]=d[k]});
   set('gu',num(d.gu,0,9999));
   if(Array.isArray(d.history))S.history=d.history.filter(h=>h&&typeof h.quest==='string'&&typeof h.text==='string').slice(-200)
@@ -682,14 +683,21 @@ function compareCard(){
     <div class="grid grid-cols-2 gap-2">${col('お子様',mine)}${col('あなた',p)}</div>
     ${mine.length&&p.length?`<p class="mt-3 text-sm rounded-xl bg-quest-50 px-3 py-2">${both.length?`<b>重なり：</b>${both.join('・')}。まずここから話してみましょう。`:'違いがあるのは自然なこと。「どうしてそれが大切？」と先に聞いてみましょう。'}</p>`:''}`);
 }
+const wrt=m=>S.partner.st==='joined'?(m.by==='partner'?'パートナー（サンプル）':'自分'):'';
+function partnerPanel(){
+  const P2=S.partner,b='rounded-xl bg-quest-50/60 border border-quest-100 p-3';
+  if(P2.st==='joined')return `<div class="${b}"><p class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-quest-700">👥 パートナーと共有中</span><button data-act="pLeave" class="rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-1.5">共有をやめる</button></p><p class="mt-1 text-xs text-slate-600 leading-relaxed">お二人が書いたメモが、日付順に並びます。お子様には表示されません。共有をやめると、パートナーのメモは見えなくなり、自分のメモは残ります。</p></div>`;
+  if(P2.st==='invited')return `<div class="${b}"><p class="text-sm font-bold text-quest-700">👥 パートナーを招待しました</p><p class="mt-2 text-center text-2xl font-black tracking-[.3em] text-quest-900" aria-label="招待コード">${P2.code}</p><div class="mt-2 flex flex-wrap gap-2 justify-center"><button data-act="pCode" class="rounded-full bg-quest-600 text-white text-xs font-bold px-4 py-2">コードを送る</button><button data-act="pJoin" class="rounded-full bg-white border border-quest-600 text-quest-700 text-xs font-bold px-4 py-2">参加後の表示を確認する</button></div><p class="mt-2 text-xs text-slate-600 leading-relaxed">パートナーが、このコードを入力して参加すると、共有が始まります。参加を待っています。</p></div>`;
+  return `<div class="${b}"><p class="text-sm font-bold text-quest-700">👥 夫婦で共有する</p><p class="mt-1 text-xs text-slate-600 leading-relaxed">パートナーを招待すると、同じメモを2人で見られます。共有するのは、対話メモだけです。お子様には表示されません。</p><button data-act="pInvite" class="mt-2 w-full py-2.5 rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold">パートナーを招待する</button><label for="pcode" class="mt-3 block text-xs font-bold text-slate-600">招待コードを受け取った方</label><div class="mt-1 flex gap-2"><input id="pcode" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="6文字のコード" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-quest-500"><button data-act="pJoin" class="shrink-0 rounded-xl bg-quest-600 text-white text-sm font-bold px-4">参加する</button></div></div>`;
+}
 function memoCard(){
-  const L=S.memos.map((m,i)=>[m,i]).reverse();
-  return card(h2('📝 対話メモ')+`<label for="memo" class="sr-only">対話メモ</label><textarea id="memo" rows="3" maxlength="500" placeholder="話してみて気づいたことを、自由にメモ" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">${esc(S.memo)}</textarea>
+  const L=S.memos.map((m,i)=>[m,i]).reverse(),J2=S.partner.st==='joined';
+  return card(h2('📝 対話メモ')+partnerPanel()+`<label for="memo" class="mt-3 block text-xs font-bold text-slate-600">新しいメモ</label><textarea id="memo" rows="3" maxlength="500" placeholder="話してみて気づいたことを、自由にメモ" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-quest-500">${esc(S.memo)}</textarea>
     <button data-act="memoAdd" class="mt-2 w-full py-2.5 rounded-xl bg-quest-600 text-white text-sm font-bold">メモを保存</button>
     <p class="mt-1 text-xs text-slate-500">このメモはお子様には表示されません。保存すると、日付つきで残ります。</p>
-    ${L.length?`<div class="mt-3 space-y-2">${L.slice(0,5).map(([m,i])=>`<div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-xs font-bold text-slate-600">${esc(m.d)}</p><p class="mt-1 text-sm leading-relaxed whitespace-pre-wrap break-words">${esc(m.t)}</p><div class="mt-2 flex gap-2"><button data-act="memoShare" data-i="${i}" class="rounded-full bg-white border border-quest-600 text-quest-700 text-xs font-bold px-3 py-1.5">配偶者などに送る</button><button data-act="memoDel" data-i="${i}" class="rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-1.5">削除</button></div></div>`).join('')}${L.length>5?`<p class="text-xs text-slate-500">新しい5件を表示しています（全${L.length}件）。</p>`:''}</div><p class="mt-2 text-xs text-slate-500">送る前に、内容を確認してください。</p>`:''}`);
+    ${L.length?`<div class="mt-3 space-y-2">${L.slice(0,5).map(([m,i])=>`<div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-xs font-bold text-slate-600">${esc(m.d)}${J2?'　'+wrt(m):''}</p><p class="mt-1 text-sm leading-relaxed whitespace-pre-wrap break-words">${esc(m.t)}</p><div class="mt-2 flex gap-2">${J2?'':`<button data-act="memoShare" data-i="${i}" class="rounded-full bg-white border border-quest-600 text-quest-700 text-xs font-bold px-3 py-1.5">配偶者などに送る</button>`}${m.by==='partner'?'':`<button data-act="memoDel" data-i="${i}" class="rounded-full bg-white border border-slate-200 text-slate-600 text-xs font-bold px-3 py-1.5">削除</button>`}</div></div>`).join('')}${L.length>5?`<p class="text-xs text-slate-500">新しい5件を表示しています（全${L.length}件）。</p>`:''}</div>${J2?'':'<p class="mt-2 text-xs text-slate-500">送る前に、内容を確認してください。</p>'}`:''}`);
 }
-const lastMemo=()=>{const m=S.memos[S.memos.length-1];return m?card(`<p class="text-xs font-bold text-quest-700">前回のメモ（${esc(m.d)}）</p><p class="mt-1 text-sm leading-relaxed whitespace-pre-wrap break-words">${esc(m.t.length>90?m.t.slice(0,90)+'…':m.t)}</p><p class="mt-1 text-xs text-slate-500">この続きから話してみましょう。</p>`):''};
+const lastMemo=()=>{const m=S.memos[S.memos.length-1];return m?card(`<p class="text-xs font-bold text-quest-700">前回のメモ（${esc(m.d)}${S.partner.st==='joined'?'・'+wrt(m):''}）</p><p class="mt-1 text-sm leading-relaxed whitespace-pre-wrap break-words">${esc(m.t.length>90?m.t.slice(0,90)+'…':m.t)}</p><p class="mt-1 text-xs text-slate-500">この続きから話してみましょう。</p>`):''};
 function parentTalk(){
   const why=S.share?[...new Set(Object.values(S.reflect).flatMap(r=>r.why))]:[];
   const qs=['今日のクエストで、一番面白かったのはどこ？','その仕事で「もっと知りたい」と思ったことはある？'];
@@ -732,6 +740,10 @@ function outlook(j){
   const blk=(t,b)=>`<div class="rounded-xl bg-white border border-slate-200 p-3"><p class="text-xs font-bold text-quest-700">${t}</p>${b}</div>`;
   let h=`<p class="pt-1 text-sm font-black text-quest-900">この仕事の見通し</p>`;
   h+=blk('🎓 学び・進み方',`<p class="mt-1 text-sm">${lens(j)}。</p><p class="mt-2 text-xs text-slate-600 leading-relaxed">入試の難しさ（偏差値）は、模試会社などのポータルで確認できます。偏差値は、模試・年度・学部によって変わります。</p><div class="flex flex-wrap gap-x-4">${lk('https://www.best-shingaku.net/special/pa402daigaku_list.php','大学の偏差値を見る（ベネッセ 進研模試）')}${lk('https://www.keinet.ne.jp/','河合塾 Kei-Net で見る')}</div>`);
+  h+=blk('🧭 進み方を比べる（一例）',`<div class="mt-1 space-y-2">${[['大学','幅広く学びながら、進む仕事を少しずつ絞っていく。期間は多くが4年（医・歯・薬・獣医などは6年）。入試は、一般選抜のほか、総合型選抜や学校推薦型選抜もある。学部名と仕事が一致しないことも多い。','向く人：学びたい分野はあるが、仕事はこれから絞りたい人'],['専門学校','特定の仕事に向けた、実技中心の学び。期間は多くが2〜3年（4年制もある）。授業の内容、取れる資格、卒業生の就職先は、学校によって大きく違う。','向く人：目指す仕事が決まっていて、早く実践に入りたい人'],['就職しながら学ぶ','高校卒業後に就職し、働きながら資格や技術を身につける。学校を通じた求人が中心。必要になったら、あとから大学や専門学校で学び直す道もある。','向く人：早く働いて、経験を積みたい人']].map(([t,b,w])=>`<div class="rounded-lg bg-slate-50 border border-slate-200 p-2.5"><p class="text-sm font-bold">${t}</p><p class="mt-1 text-xs text-slate-700 leading-relaxed">${b}</p><p class="mt-1 text-xs font-bold text-quest-700">${w}</p></div>`).join('')}</div>
+    <p class="mt-2 text-xs text-slate-600 leading-relaxed">どれが正解ということはありません。「大学か専門学校か」より、「その学校で何を学べるか」「卒業後の道がどう広がるか」で比べるのがおすすめです。専門学校は、授業が目指す仕事に直結しているか、卒業生の就職先、学費を、見学や体験授業で確かめましょう。仕事によって、必要な資格や入口は異なります。</p>`);
+  {const nb=JOBLIST.filter(x=>x.id!==j.id&&(x.cat===j.cat)).sort((a,b)=>(b.ax===j.ax)-(a.ax===j.ax)).slice(0,3);
+  if(nb.length)h+=blk('🔎 近い仕事も、一緒に見ておく',`<p class="mt-1 text-xs text-slate-600 leading-relaxed">人気が高く入口が狭い仕事でも、同じ力が活きる近い仕事を一緒に見ておくと、選べる道が広がります。</p><div class="mt-2 flex flex-wrap gap-2">${nb.map(x=>`<button data-act="job" data-k="${x.id}" class="rounded-full bg-white border border-quest-600 text-quest-700 text-xs font-bold px-3 py-1.5">${x.icon} ${x.job}</button>`).join('')}</div>`);}
   if(k&&k.n){
     h+=blk('📊 なりやすさの目安',`<p class="mt-1 text-sm"><span class="rounded-full bg-quest-600 text-white text-xs font-bold px-2.5 py-0.5">入口の広さ：${reach(k.n)}</span></p>
       <p class="mt-2 text-sm leading-relaxed">就業者数 ${manN(k.n)}（令和2年 国勢調査）／平均年収 ${k.w}万円・平均年齢 ${k.age}歳（令和7年 賃金構造基本統計調査）</p>
@@ -865,9 +877,16 @@ document.addEventListener('click',e=>{
   else if(a==='route'){S.route=d.v;const st=$('#main').scrollTop;render();$('#main').scrollTop=st;}
   else if(a==='val'){const key=S.role==='parent'?'pvalues':'values';const A=S[key];if(A.includes(d.v))S[key]=A.filter(x=>x!==d.v);else if(A.length<3)S[key]=[...A,d.v];else toast('選べるのは3つまでです');const st=$('#main').scrollTop;render();$('#main').scrollTop=st;}
   else if(a==='rtag'){const store=P.role==='parent'?S.preflect:S.reflect;const R=store[P.q.id]||(store[P.q.id]={why:[],next:[],ask:[]});const A=R[d.g]||(R[d.g]=[]);R[d.g]=A.includes(d.v)?A.filter(x=>x!==d.v):[...A,d.v];P.keep=true;renderPlayer();}
-  else if(a==='memoAdd'){const t=(S.memo||'').trim();if(!t){toast('メモを書いてから、保存してください');return;}const n=new Date();S.memos.push({d:(n.getMonth()+1)+'/'+n.getDate(),t:t.slice(0,500)});S.memos=S.memos.slice(-50);S.memo='';render();toast('メモを保存しました');}
-  else if(a==='memoDel'){const i=+d.i;if(S.memos[i]){S.memos.splice(i,1);render();toast('メモを削除しました');}}
+  else if(a==='memoAdd'){const t=(S.memo||'').trim();if(!t){toast('メモを書いてから、保存してください');return;}const n=new Date();S.memos.push({d:(n.getMonth()+1)+'/'+n.getDate(),t:t.slice(0,500),by:'me'});S.memos=S.memos.slice(-50);S.memo='';render();toast('メモを保存しました');}
+  else if(a==='memoDel'){const i=+d.i;if(S.memos[i]&&S.memos[i].by!=='partner'){S.memos.splice(i,1);render();toast('メモを削除しました');}}
   else if(a==='memoShare'){const m=S.memos[+d.i];if(!m)return;const t='対話メモ（'+m.d+'）\n'+m.t;if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました。LINEやメールに貼り付けて送れます');}}
+  else if(a==='pInvite'){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=al[Math.floor(Math.random()*al.length)];S.partner={st:'invited',code:c};render();toast('招待コードをつくりました');}
+  else if(a==='pCode'){const t='キャリアクエストの対話メモを、一緒に使いましょう。招待コード：'+S.partner.code;if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました。LINEやメールに貼り付けて送れます');}}
+  else if(a==='pJoin'){const el=document.getElementById('pcode');if(el&&!/^[A-Za-z0-9]{6}$/.test(el.value.trim())){toast('6文字のコードを入力してください');return;}
+    const code=el?el.value.trim().toUpperCase():S.partner.code;S.partner={st:'joined',code};const n=new Date();
+    if(!S.memos.some(m=>m.by==='partner'))S.memos.push({d:(n.getMonth()+1)+'/'+n.getDate(),t:'進路の話は、本人が話したがるときに聞く。夜遅い時間は避けたほうがよさそう。',by:'partner'});
+    render();toast('パートナーと共有を始めました');}
+  else if(a==='pLeave'){S.partner={st:'none',code:''};S.memos=S.memos.filter(m=>m.by!=='partner');render();toast('共有をやめました');}
   else if(a==='shareRes'){const jb=P.q.jobs[0];const t=`「${P.q.title}」で、${J(jb).job}の仕事を知った！ #キャリアクエスト`;try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました：'+t);}
   else if(a==='choose'){
     const c=P.q.steps[P.step].c[+d.i];
