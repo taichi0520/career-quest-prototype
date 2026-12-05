@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>キャリアクエスト | ホーム</title>
+<title>Next Me | ホーム</title>
 <meta name="description" content="仕事を知って、親子で話すきっかけに。高校生と保護者のためのキャリア体験。">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#173d70">
@@ -13,11 +13,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="キャリアクエスト">
+<meta name="apple-mobile-web-app-title" content="Next Me">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="キャリアクエスト">
-<meta property="og:title" content="キャリアクエスト｜仕事を知って、親子で話すきっかけに">
+<meta property="og:site_name" content="Next Me">
+<meta property="og:title" content="Next Me｜仕事を知って、親子で話すきっかけに">
 <meta property="og:description" content="高校生と保護者のためのキャリア体験。">
 <meta property="og:url" content="https://taichi0520.github.io/career-quest-prototype/">
 <meta property="og:image" content="https://taichi0520.github.io/career-quest-prototype/ogp.png">
@@ -103,7 +103,7 @@ tailwind.config = { theme: { extend: {
           <svg class="w-4.5 h-4.5 w-[18px] h-[18px] text-quest-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.4L21 9.3l-5 4.4 1.5 6.6L12 16.9 6.5 20.3 8 13.7 3 9.3l6.4-.9z"/></svg>
         </span>
         <div class="leading-tight">
-          <p class="font-bold text-sm tracking-wide">Career Quest</p>
+          <p class="font-bold text-sm tracking-wide">Next Me</p>
           <p id="roleName" class="text-xs text-white/80"></p>
         </div>
       </div>
@@ -768,7 +768,7 @@ function pIntroSheet(){
     <p class="text-xs text-slate-500 leading-relaxed">学校から案内があった場合は、授業や面談の中で紹介されることがあります（想定）。</p>
     <button data-act="start" data-id="${QUESTS[0].id}" class="w-full py-3 rounded-xl bg-quest-600 text-white font-bold">同じクエストをやってみる</button><button data-act="five" class="w-full py-3 rounded-xl bg-white border border-quest-600 text-quest-700 font-bold">5分で話せるシートを見る</button></div>`);
 }
-const INVITE='キャリアクエストで、いろいろな仕事を体験しています。診断やテストではなく、仕事を知るためのものです。保護者向けの画面に、3分で分かる説明があります。よければ、同じクエストを1本やってみてください。';
+const INVITE='Next Meで、いろいろな仕事を体験しています。診断やテストではなく、仕事を知るためのものです。保護者向けの画面に、3分で分かる説明があります。よければ、同じクエストを1本やってみてください。';
 function inviteCard(){return card(h2('📤 保護者に案内を送る')+`<p class="text-xs text-slate-600 leading-relaxed">アプリの説明を、保護者に先に届けられます。</p><p class="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700">${INVITE}</p><button data-act="invite" class="mt-3 w-full py-3 rounded-xl bg-white border border-quest-600 text-quest-700 font-bold text-sm">案内文を送る</button><p class="mt-2 text-xs text-slate-500">LINEやメールに渡せます。あなたの感想や記録は含まれません。</p>`);}
 const FIVE=[['1分','いっしょに見る','お子様の感想（まだなければ、クエストの題材）を、まず2人で見ます。'],['2分','お子様の話を聞く','質問は1つだけ。「一番面白かったのはどこ？」。答えが短くても、評価せずに受けとめます。'],['1分','保護者の話をする','同じクエストをやったなら、「自分の時代と違うと感じたこと」を1つだけ。'],['1分','次に確かめることを1つ決める','「仕事を調べる」「動画を見る」「先生に聞く」など、小さく1つだけ。']];
 function fiveData(){const last=S.done.length?S.done[S.done.length-1]:null;const q=last?QUESTS.find(x=>x.id===last):null;const r=last?S.reflect[last]:null;const ok=S.role==='student'||S.share;const w=ok&&r&&r.why&&r.why.length?r.why[0]:'';return {q,w,ok};}
@@ -974,13 +974,13 @@ document.addEventListener('click',e=>{
   else if(a==='memoDel'){const i=+d.i;if(S.memos[i]&&S.memos[i].by!=='partner'){S.memos.splice(i,1);render();toast('メモを削除しました');}}
   else if(a==='memoShare'){const m=S.memos[+d.i];if(!m)return;const t='対話メモ（'+m.d+'）\n'+m.t;if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました。LINEやメールに貼り付けて送れます');}}
   else if(a==='pInvite'){const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=al[Math.floor(Math.random()*al.length)];S.partner={st:'invited',code:c};render();toast('招待コードをつくりました');}
-  else if(a==='pCode'){const t='キャリアクエストの対話メモを、一緒に使いましょう。招待コード：'+S.partner.code;if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました。LINEやメールに貼り付けて送れます');}}
+  else if(a==='pCode'){const t='Next Meの対話メモを、一緒に使いましょう。招待コード：'+S.partner.code;if(navigator.share){navigator.share({text:t}).catch(()=>{});}else{try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました。LINEやメールに貼り付けて送れます');}}
   else if(a==='pJoin'){const el=document.getElementById('pcode');if(el&&!/^[A-Za-z0-9]{6}$/.test(el.value.trim())){toast('6文字のコードを入力してください');return;}
     const code=el?el.value.trim().toUpperCase():S.partner.code;S.partner={st:'joined',code};const n=new Date();
     if(!S.memos.some(m=>m.by==='partner'))S.memos.push({d:(n.getMonth()+1)+'/'+n.getDate(),t:'進路の話は、本人が話したがるときに聞く。夜遅い時間は避けたほうがよさそう。',by:'partner'});
     render();toast('パートナーと共有を始めました');}
   else if(a==='pLeave'){S.partner={st:'none',code:''};S.memos=S.memos.filter(m=>m.by!=='partner');render();toast('共有をやめました');}
-  else if(a==='shareRes'){const jb=P.q.jobs[0];const t=`「${P.q.title}」で、${J(jb).job}の仕事を知った！ #キャリアクエスト`;try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました：'+t);}
+  else if(a==='shareRes'){const jb=P.q.jobs[0];const t=`「${P.q.title}」で、${J(jb).job}の仕事を知った！ #NextMe`;try{navigator.clipboard.writeText(t);}catch(_){}toast('コピーしました：'+t);}
   else if(a==='onb'){onbSheet();}
   else if(a==='onbOff'){S.onbOff=true;render();}
   else if(a==='pIntro'){pIntroSheet();}
