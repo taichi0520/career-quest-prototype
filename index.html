@@ -1026,7 +1026,7 @@ const flowBox=(label,title,body)=>`<div class="rounded-xl bg-white border border
 /* --- 入口カード --- */
 function careerEntry(){
   const n=S.plans.length;
-  return card(h2('🧭 進路を考える'+devTag)+`<p class="text-xs text-slate-600 leading-relaxed">なりたい仕事を入れると、進路の例とモデルケースが見られます。選んだ進路に合う、オープンキャンパスや説明会も探せます。</p>
+  return card(h2('🧭 進路を考える')+`<p class="text-xs text-slate-600 leading-relaxed">なりたい仕事を入れると、進路の例とモデルケースが見られます。選んだ進路に合う、オープンキャンパスや説明会も探せます。</p>
     <div class="mt-3 grid grid-cols-2 gap-2"><button data-act="cStart" class="min-h-[48px] rounded-xl bg-quest-600 text-white text-sm font-bold px-3 py-2">仕事から進路を考える</button><button data-act="evList" class="min-h-[48px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold px-3 py-2">オープンキャンパス・説明会</button></div>
     ${n?`<button data-act="plans" class="mt-2 w-full min-h-[44px] text-left rounded-xl bg-slate-50 border border-slate-200 px-3 text-xs font-bold text-quest-700">予定に入れたもの（${n}件）を見る →</button>`:''}`);
 }
