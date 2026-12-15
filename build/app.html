@@ -1043,9 +1043,9 @@ const flowBox=(label,title,body)=>`<div class="rounded-xl bg-white border border
 /* --- 入口カード --- */
 function careerEntry(){
   const n=S.plans.length;
-  return card(h2('🧭 進路を考える'+devTag)+`<p class="text-xs text-slate-600 leading-relaxed">なりたい仕事を入れると、進路の例とモデルケースが見られます。進路に合う、オープンキャンパスなどの機会も探せます。</p>
-    <div class="mt-3 grid grid-cols-2 gap-2"><button data-act="cStart" class="min-h-[48px] rounded-xl bg-quest-600 text-white text-sm font-bold px-3 py-2">仕事から進路を考える</button><button data-act="evList" class="min-h-[48px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold px-3 py-2">進路に合う機会</button></div>
-    ${n?`<button data-act="plans" class="mt-2 w-full min-h-[44px] text-left rounded-xl bg-slate-50 border border-slate-200 px-3 text-xs font-bold text-quest-700">予定に入れた機会（${n}件）を見る →</button>`:''}`);
+  return card(h2('🧭 進路を考える'+devTag)+`<p class="text-xs text-slate-600 leading-relaxed">なりたい仕事を入れると、進路の例とモデルケースが見られます。選んだ進路に合う、オープンキャンパスや説明会も探せます。</p>
+    <div class="mt-3 grid grid-cols-2 gap-2"><button data-act="cStart" class="min-h-[48px] rounded-xl bg-quest-600 text-white text-sm font-bold px-3 py-2">仕事から進路を考える</button><button data-act="evList" class="min-h-[48px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold px-3 py-2">オープンキャンパス・説明会</button></div>
+    ${n?`<button data-act="plans" class="mt-2 w-full min-h-[44px] text-left rounded-xl bg-slate-50 border border-slate-200 px-3 text-xs font-bold text-quest-700">予定に入れたもの（${n}件）を見る →</button>`:''}`);
 }
 function evNudgeS(){
   const id=S.psent.find(i=>evById(i)); if(!id) return '';
@@ -1054,10 +1054,10 @@ function evNudgeS(){
 }
 function parentEvents(){
   const sent=S.share?S.sent.filter(i=>evById(i)):[];
-  return card(h2('🧭 一緒に行ける機会'+devTag)
-    +(S.share?(sent.length?`<p class="text-xs font-bold text-pink-400">お子様から：一緒に行ってみない？</p><div class="mt-2 space-y-2">${sent.map(id=>{const e=evById(id);return `<button data-act="ev" data-k="${id}" class="w-full min-h-[44px] text-left rounded-xl bg-white border border-slate-200 px-3 py-2"><span class="text-sm font-bold">${e.org}</span><span class="block text-xs text-slate-500">${e.kind}</span></button>`}).join('')}</div>`:`<p class="text-xs text-slate-600 leading-relaxed">お子様が選んだ進路に合わせて、一緒に行ける機会を探せます。</p>`)
-      :`<p class="text-xs text-slate-600 leading-relaxed">お子様が共有をオフにしているため、進路に合わせた表示はしていません。機会の一覧だけ見られます。</p>`)
-    +`<button data-act="evList" class="mt-3 w-full min-h-[48px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold">機会の一覧を見る</button>`);
+  return card(h2('🧭 一緒に行く、オープンキャンパス・説明会')
+    +(S.share?(sent.length?`<p class="text-xs font-bold text-pink-400">お子様から：一緒に行ってみない？</p><div class="mt-2 space-y-2">${sent.map(id=>{const e=evById(id);return `<button data-act="ev" data-k="${id}" class="w-full min-h-[44px] text-left rounded-xl bg-white border border-slate-200 px-3 py-2"><span class="text-sm font-bold">${e.org}</span><span class="block text-xs text-slate-500">${e.kind}</span></button>`}).join('')}</div>`:`<p class="text-xs text-slate-600 leading-relaxed">お子様が選んだ進路に合わせて、一緒に行けるオープンキャンパスや説明会を探せます。</p>`)
+      :`<p class="text-xs text-slate-600 leading-relaxed">お子様が共有をオフにしているため、進路に合わせた表示はしていません。一覧だけ見られます。</p>`)
+    +`<button data-act="evList" class="mt-3 w-full min-h-[48px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold">一覧を見る</button>`);
 }
 
 /* --- 仕事から進路を考える --- */
@@ -1066,12 +1066,12 @@ function cres(q){
   return (q?'':'<p class="text-xs text-slate-500">仕事30種から、気になるものを選べます。</p>')+(l.length?l.map(j=>`<button data-act="cpick" data-k="${j.id}" class="w-full min-h-[44px] text-left rounded-xl bg-white border border-slate-200 px-4 py-2"><span class="text-sm font-bold">${j.job}</span><span class="text-xs text-slate-500"> ／ ${j.cat}</span></button>`).join(''):'<p class="text-sm text-slate-500 py-4">見つかりませんでした。別の言葉で探してみましょう。</p>');
 }
 function careerSheet(){
-  openSheet(sheetHead('🧭 なりたい仕事から'+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-3"><label for="cq" class="block text-sm font-bold">なりたい仕事を入れる</label><input id="cq" type="text" autocomplete="off" placeholder="例：UI/UXデザイナー" class="w-full rounded-xl border-2 border-quest-600 px-4 py-3 text-sm"><div id="cres" class="space-y-2">${cres('')}</div></div>`);
+  openSheet(sheetHead('🧭 なりたい仕事から')+`<div class="overflow-y-auto px-5 pb-8 space-y-3"><label for="cq" class="block text-sm font-bold">なりたい仕事を入れる</label><input id="cq" type="text" autocomplete="off" placeholder="例：UI/UXデザイナー" class="w-full rounded-xl border-2 border-quest-600 px-4 py-3 text-sm"><div id="cres" class="space-y-2">${cres('')}</div></div>`);
 }
 function careerResult(k){
   const j=J(k); S.cjob=k; const ps=pathsOf(j);
   const tip=S.route==='就職'?'就職を考えているあなたへ。働きながら力をつける道も、見てみましょう。':S.route==='進学'?'進学を考えているあなたへ。この仕事につながる学び方を、いくつか見てみましょう。':'まだ決めていなくてOK。いろいろな道があることを、見てみましょう。';
-  openSheet(sheetHead(j.icon+' '+j.job+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
+  openSheet(sheetHead(j.icon+' '+j.job)+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
     <p class="text-xs font-bold text-slate-600">いま考えている進路</p>${routeChips('cRoute')}
     <div class="rounded-xl p-3 text-xs leading-relaxed" style="background:#eef3fa">${tip}</div>
     <p class="pt-1 text-sm font-black text-quest-900">進路の例（一例）</p>
@@ -1083,13 +1083,13 @@ function modelSheet(k,i){
   const j=J(k), ps=pathsOf(j), a=afterJobs(j); S.cjob=k; i=Math.min(Math.max(i,0),ps.length-1);
   const tabs=`<div class="flex gap-2 flex-wrap">${ps.map((p,n)=>`<button data-act="cCase" data-k="${k}" data-i="${n}" class="min-h-[44px] px-4 rounded-full text-sm font-bold border ${n===i?'bg-quest-600 text-white border-quest-600':'bg-white text-slate-600 border-slate-200'}">ケース${n+1}</button>`).join('')}</div>`;
   const chips=a.names.length?a.names.map(n=>`<span class="rounded-full text-xs font-bold px-3 py-1.5" style="background:#e6f4ee">${n}</span>`).join(''):a.jobs.map(x=>`<button data-act="job" data-k="${x.id}" class="min-h-[44px] rounded-full bg-white border border-quest-600 text-quest-700 text-xs font-bold px-3">${x.job}</button>`).join('');
-  openSheet(sheetHead('🧭 モデルケース（一例）'+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-2">
+  openSheet(sheetHead('🧭 モデルケース（一例）')+`<div class="overflow-y-auto px-5 pb-8 space-y-2">
     <p class="text-xs text-slate-600">${j.job}を目指す場合</p>${tabs}
     ${flowBox('進路',ps[i],pathNote(ps[i]))}${arrowDown}
     ${flowBox('最初の仕事',j.job,j.real)}${arrowDown}
     <div class="rounded-xl bg-white border border-slate-200 p-3"><p class="text-xs font-bold" style="color:#2f7d6b">その先の仕事${a.names.length?'':'（近い仕事）'}</p><div class="mt-2 flex flex-wrap gap-2">${chips}</div><p class="mt-2 text-xs text-slate-600 leading-relaxed">経験を活かして、仕事の幅を広げていきます。</p></div>
     <p class="text-xs text-slate-500 leading-relaxed">実在する人の経歴ではなく、よくある進み方の一例です。</p>
-    <button data-act="evList" class="w-full min-h-[48px] rounded-xl bg-quest-600 text-white text-sm font-bold">この進路に合う機会を見る</button>
+    <button data-act="evList" class="w-full min-h-[48px] rounded-xl bg-quest-600 text-white text-sm font-bold">この進路に合う、オープンキャンパス・説明会を見る</button>
     <button data-act="job" data-k="${k}" class="w-full min-h-[48px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold">この仕事のくわしい説明を見る</button></div>`);
 }
 
@@ -1101,7 +1101,7 @@ function evPool(){
 function evListSheet(){
   const pa=S.role==='parent', cj=S.cjob?J(S.cjob):null;
   const top=pa?(S.share?`<p class="text-xs text-slate-600">お子様が選んだ進路：<b>${S.route}</b></p>`:''):`<p class="text-xs font-bold text-slate-600">いま考えている進路</p>${routeChips('eRoute')}`;
-  openSheet(sheetHead('🧭 進路に合う機会'+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-3">${top}
+  openSheet(sheetHead('🧭 オープンキャンパス・説明会を探す')+`<div class="overflow-y-auto px-5 pb-8 space-y-3">${top}
     ${cj?`<p class="text-xs text-slate-600">「${cj.job}」に近い分野を、先に表示しています。</p>`:''}
     <div class="space-y-2.5">${evPool().map(e=>`<div class="rounded-xl bg-white border border-slate-200 p-3 space-y-1.5"><div class="flex items-center gap-2">${evBadge}<span class="text-xs text-slate-500">${e.kind}</span>${S.plans.includes(e.id)?'<span class="text-xs font-bold" style="color:#2f7d6b">予定に入れました</span>':''}</div><p class="text-sm font-bold">${e.org}</p><p class="text-xs text-slate-600 leading-relaxed">${e.body}</p><button data-act="ev" data-k="${e.id}" class="min-h-[44px] rounded-xl bg-white border border-quest-600 text-quest-700 text-sm font-bold px-4">くわしく見る</button></div>`).join('')}</div>
     ${evSample}</div>`);
@@ -1109,7 +1109,7 @@ function evListSheet(){
 const evRow=(ic,l,v)=>`<div class="flex gap-3"><span class="shrink-0 w-6 text-center text-quest-600">${ic}</span><div><p class="text-xs text-slate-500">${l}</p><p class="text-sm leading-relaxed">${v}</p></div></div>`;
 function evSheet(id){
   const e=evById(id); if(!e) return; const pa=S.role==='parent', sentNow=pa?S.psent.includes(id):S.sent.includes(id);
-  openSheet(sheetHead('🧭 機会の詳細'+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
+  openSheet(sheetHead('🧭 くわしい案内')+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
     <div class="flex items-center gap-2">${evBadge}<span class="text-xs text-slate-500">${e.kind}</span></div>
     <p class="text-lg font-black leading-snug">${e.org}の${e.kind}</p>
     <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-3">${evRow('🕘','日時',e.when)}${evRow('🗺️','場所',e.place)}${evRow('📖','内容',e.body)}${evRow('🤝','対象',e.target)}</div>
@@ -1134,7 +1134,7 @@ function evAskSheet(id){
 }
 function evPlanSheet(id){
   const e=evById(id); if(!e) return; const pa=S.role==='parent', sentNow=pa?S.psent.includes(id):S.sent.includes(id);
-  openSheet(sheetHead('申し込みの記録'+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
+  openSheet(sheetHead('申し込みの記録')+`<div class="overflow-y-auto px-5 pb-8 space-y-3">
     <div class="rounded-xl p-4 flex items-center gap-3" style="border:2px solid #2f7d6b;background:#fff">✓<div><p class="text-sm font-black">予定に入れました</p><p class="text-xs text-slate-600">申し込みは、学校のページで完了しています。</p></div></div>
     <p class="text-sm font-black text-quest-900">これからの予定</p>
     <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-3"><div class="flex items-center gap-2">${evBadge}<span class="text-sm font-bold">${e.org}の${e.kind}</span></div>${evRow('🕘','日時',e.when)}${evRow('🗺️','場所',e.place)}</div>
@@ -1144,7 +1144,7 @@ function evPlanSheet(id){
 }
 function plansSheet(){
   const l=S.plans.map(evById).filter(Boolean);
-  openSheet(sheetHead('予定に入れた機会'+devTag)+`<div class="overflow-y-auto px-5 pb-8 space-y-2.5">${l.length?l.map(e=>`<button data-act="plan" data-k="${e.id}" class="w-full min-h-[48px] text-left rounded-xl bg-white border border-slate-200 p-3"><span class="block text-sm font-bold">${e.org}</span><span class="block text-xs text-slate-500">${e.kind}　${e.when}</span></button>`).join(''):'<p class="text-sm text-slate-500 py-6 text-center">まだ予定はありません。</p>'}</div>`);
+  openSheet(sheetHead('予定に入れたもの')+`<div class="overflow-y-auto px-5 pb-8 space-y-2.5">${l.length?l.map(e=>`<button data-act="plan" data-k="${e.id}" class="w-full min-h-[48px] text-left rounded-xl bg-white border border-slate-200 p-3"><span class="block text-sm font-bold">${e.org}</span><span class="block text-xs text-slate-500">${e.kind}　${e.when}</span></button>`).join(''):'<p class="text-sm text-slate-500 py-6 text-center">まだ予定はありません。</p>'}</div>`);
 }
 function loadSaved2(){try{
   const raw=localStorage.getItem(SAVE_KEY); if(!raw) return; const d=JSON.parse(raw); if(!d||typeof d!=='object') return;
